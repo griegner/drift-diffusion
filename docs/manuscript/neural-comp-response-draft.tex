@@ -54,7 +54,7 @@ MCMC quantifies uncertainty conditional on the fitted model, which may omit vari
 
 \reviewercomment{- Asymptotic approximations: This seems to be an issue of model misspecification (i.e., the lack of temporal dependencies in the model), which applies to any estimation method as far as I know;}
 
-We agree that misspecification affects every estimator, and have merged the second and fourth limitations of the original introduction (Section~1.4). Our uncertainty estimates concern model-specific pseudo-true parameters, which need not equal the generating parameters. $\widehat{V}_\text{AR}$ (Equation~10a) accounts for misspecification and serial dependence, which standard posterior covariances generally do not. These guarantees are asymptotic and require the stationarity, mixing, and regularity assumptions of Section~2.3.
+We agree that misspecification affects every estimator, and have merged the second and fourth limitations of the original introduction (Section~1.4). Our uncertainty estimates concern model-specific pseudo-true parameters, which need not equal the generating parameters. $\widehat{V}_\text{AR}$ (Equation~11a) accounts for misspecification and serial dependence, which standard posterior covariances generally do not. These guarantees are asymptotic and require the stationarity, mixing, and regularity assumptions of Section~2.3.
 
 \emph{Sandwich covariance under misspecification and dependence --- Section~2.3.3:}
 
@@ -80,7 +80,7 @@ We agree that this comparison was needed and have added it (Section~5, Figure~8)
 
 We also revised the misspecified simulation in Figure~4: non-decision time, drift magnitude, and starting point now switch jointly between persistent engaged and disengaged states omitted from the fit, adding temporal dependence to misspecification. Across 900 replications of 1000 trials, $\widehat{V}_\text{MR}$ underestimates the standard error of drift magnitude by 53\%, compared with 8\% for $\widehat{V}_\text{AR}$.
 
-\emph{Unmodeled state switching --- Section~3.1:}
+\emph{Unmodeled state switching --- Section~3.1.3:}
 
 \manuscriptquote{The third simulation tests a misspecified setting in which $a$ is fixed while $t_0$, $|v|$, and $z$ switch jointly under one stationary two-state Markov chain, schematically representing switching between ``engaged'' and ``disengaged'' behavioral states.}
 
