@@ -1,6 +1,7 @@
 """Drift diffusion model."""
 
 from functools import cache
+from numbers import Integral
 
 import autograd.numpy as np
 from autograd import hessian, jacobian
@@ -16,7 +17,17 @@ from .pdf import pdf
 
 
 class DriftDiffusionModel(BaseEstimator):
-    def __init__(self, a="+1", t0="+1", v="+1", z="+1", cov_estimator="sample-hessian", p_outlier=1e-12, verbose=False):
+    def __init__(
+        self,
+        a="+1",
+        t0="+1",
+        v="+1",
+        z="+1",
+        cov_estimator="sample-hessian",
+        p_outlier=1e-12,
+        verbose=False,
+        autocorrelation_lags=None,
+    ):
         """Drift diffusion model (DDM) of binary decision making.
 
         DriftDiffusionModel fits decision making parameters by maximum likelihood estimation.
@@ -50,6 +61,9 @@ class DriftDiffusionModel(BaseEstimator):
             distribution rather than the DDM, by default 1e-12
         verbose : bool
             whether to display a progress bar
+        autocorrelation_lags : int or None, default None
+            Bartlett lag cutoff for autocorrelation-robust covariance. None uses
+            floor(4 * (n_samples / 100) ** (2 / 9)); zero gives the MR covariance.
 
         Attributes
         ----------
@@ -70,15 +84,15 @@ class DriftDiffusionModel(BaseEstimator):
         >>> y = sample_from_pdf(a=1.0, t0=0.2, v=0.3, z=0, n_samples=n, random_state=0)
         >>> ddm = DriftDiffusionModel(a="+1", t0=0.2, v=0.3, z=0).fit(X, y)  # intercept/constant a
         >>> ddm.params_, np.sqrt(ddm.covariance_) # parameter/standard error estimates for a
-        (array([0.99537521]), array([[0.01201239]]))
+        (array([0.99534687]), array([[0.01201159]]))
 
         (ii) *Free*: set `v = beta * stim`; fit `a`, `beta`, `t0`, `z`
         >>> beta_v = 0.8; v = beta_v * stim # v as linear function of stimulus
         >>> y = sample_from_pdf(a=1.0, t0=0.2, v=v, z=0, n_samples=n, random_state=1)
         >>> ddm = DriftDiffusionModel(a="+1", t0="+1", v="-1 + stim", z="+1").fit(X, y)
-        >>> ddm.params_, np.sqrt(np.diag(ddm.covariance_))  # parameter/standard error estimates for a, t0, beta_v, z
-        (array([ 0.98992872,  0.19523826,  0.81235863, -0.00421529]),
-         array([0.01535874, 0.00801454, 0.05959234, 0.0175263 ]))
+        >>> ddm.params_, np.sqrt(np.diag(ddm.covariance_))  # a, t0, beta_v, z  # doctest: +NORMALIZE_WHITESPACE
+        (array([ 0.98968148,  0.19565302,  0.81250873, -0.00409811]),
+         array([0.0153601 , 0.00802045, 0.05960506, 0.01752478]))
 
         (iii) *Mixed*: set `v = beta0 + beta1*stim + beta2*stim^2`; fix `beta1`, `beta2`; fit `beta0`
         >>> intercept = -0.5; v = intercept + stim + stim**2  # v as quadratic function of stimulus
@@ -88,18 +102,19 @@ class DriftDiffusionModel(BaseEstimator):
         ...     v={"formula": "+1 + stim + {stim ** 2}", "fixed": {"stim": 1, "stim ** 2": 1}},
         ... ).fit(X, y)
         >>> ddm.params_, np.sqrt(ddm.covariance_)  # parameter/standard error estimates for intercept
-        (array([-0.54279923]), array([[0.03392439]]))
+        (array([-0.54277459]), array([[0.03392432]]))
 
         (iv) *Covariance Estimators*: "sample-hessian" - "autocorrelation-robust"
         >>> ddm.set_params(cov_estimator="all").fit(X, y).covariance_
         {'sample-hessian': array([[0.00115086]]),
-        'outer-product': array([[0.00110442]]),
-        'misspecification-robust': array([[0.00119926]]),
-        'autocorrelation-robust': array([[0.00119337]])}
+        'outer-product': array([[0.0011045]]),
+        'misspecification-robust': array([[0.00119916]]),
+        'autocorrelation-robust': array([[0.00119308]])}
         """
         super().__init__()
         self.a, self.t0, self.v, self.z = a, t0, v, z
         self.cov_estimator = cov_estimator
+        self.autocorrelation_lags = autocorrelation_lags
         self.p_outlier = p_outlier
         self.verbose = verbose
 
@@ -171,9 +186,9 @@ class DriftDiffusionModel(BaseEstimator):
         all_params = self._get_params(params_, X)
 
         p_ddm = pdf(y, *all_params)  # ddm
-        p_outlier = np.ones_like(y) / (rt.max() - rt.min())  # uniform
+        p_outlier = np.ones_like(y) / (2 * (rt.max() - rt.min()))  # uniform RT and equal choice probabilities
         p_mix = (1.0 - self.p_outlier) * p_ddm + self.p_outlier * p_outlier  # mixture
-        p_mix = np.maximum(p_mix, 1e-300)
+        p_mix = np.maximum(p_mix, 1e-150)
         return np.log(p_mix)
 
     def _lossloglikelihood(self, params_, X, y):
@@ -219,6 +234,8 @@ class DriftDiffusionModel(BaseEstimator):
             jac = jac[:, np.newaxis] if jac.ndim == 1 else jac
             if n_lags is None:
                 n_lags = int(np.floor(4 * (len(jac) / 100.0) ** (2.0 / 9.0)))
+            elif isinstance(n_lags, bool) or not isinstance(n_lags, Integral) or n_lags < 0:
+                raise ValueError("autocorrelation_lags must be a nonnegative integer or None")
             weights = 1 - np.arange(n_lags + 1) / (n_lags + 1)
             outer_product = jac.T @ jac
             for lag in range(1, n_lags + 1):
@@ -229,7 +246,7 @@ class DriftDiffusionModel(BaseEstimator):
         def autocorrelation_robust():
             hessian_inv_ = get_hessian_inv()
             score_ = get_score()
-            newey_west_ = newey_west(score_)
+            newey_west_ = newey_west(score_, n_lags=self.autocorrelation_lags)
             return hessian_inv_ @ newey_west_ @ hessian_inv_
 
         cov_estimators = {
