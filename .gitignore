@@ -1,18 +1,35 @@
-# general
-.vscode
+# editor and operating system
+.vscode/
 .DS_Store
+
+# python and tooling
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+/.pixi/
+/pixi.lock
+
+# temporary files
 *tmp*
 
-# packaging
-__pycache__/
-*.egg-info
+# generated results
+/results/
+# derived data (fits, simulated samples): on Code Ocean, not in git; git holds only the Dryad data
+/data/fig*/
 
-# pixi
-.pixi
-pixi.lock
-
-# profiling
-*pyspy
-
-# code ocean
-results/*.svg
+# local notes and manuscript drafts
+/notes/
+/docs-v0/
+/fig08.md
+/osync.sh
+/revisions.md
+/reviewer-response-assessment.md
+/tracked-changes.md
+/docs/manuscript/00-main-clean*.pdf
+/docs/manuscript/00-main-clean*.tex
+/docs/manuscript/00-main-tracked.pdf
+/docs/manuscript/00-main-tracked.tex
+/docs/manuscript/neural-comp-response-draft.pdf

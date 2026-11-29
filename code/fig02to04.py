@@ -1,9 +1,10 @@
 #!/usr/bin/env python
 
-"""Figures 02-04: Simulation Results"""
+"""figures 02-04: simulation results"""
 
 import argparse
 import json
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -11,6 +12,8 @@ import pandas as pd
 import seaborn as sns
 from joblib import Parallel, delayed
 from matplotlib.ticker import FuncFormatter
+from pseudotrue import MLE_FITS, MLE_TRIALS, REP, pseudotrue_4p, sample_path
+from settings import A_TREND, T0, T0_STATES, V_STATES, Z_STATES, A, V, Z, engagement_states
 from sklearn.base import clone
 from tqdm import tqdm
 
@@ -23,18 +26,31 @@ with open("./config.json") as f:
     plt.rcParams.update(rc_params)
 
 
-def iid_params(n_samples, params, params_s, seed=1):
-    """generate DDM parameters with iid variability (i.e. 7-param DDM)"""
+def sample_persistent(n_samples, rep, seed=0):
+    """sample RTs with persistent engagement states and independent stimuli"""
 
-    rng = np.random.default_rng(seed=seed)
-    t0_iid = rng.uniform(params["t0"] - params_s["t0"] / 2, params["t0"] + params_s["t0"] / 2, size=n_samples)
-    v_iid = rng.normal(params["v"], params_s["v"], size=n_samples)
-    z_iid = rng.uniform(params["z"] - params_s["z"] / 2, params["z"] + params_s["z"] / 2, size=n_samples)
-    return t0_iid, v_iid, z_iid
+    rng = np.random.default_rng(np.random.SeedSequence([seed, rep]))
+    state = engagement_states(rng, n_samples)
+    stim = 2 * rng.integers(2, size=n_samples) - 1
+    # state-dependent t0, drift, and starting point from settings.py
+    params = dict(a=A, t0=T0_STATES[state], v=stim * V_STATES[state], z=Z_STATES[state])
+    if n_samples == MLE_TRIALS:  # saved reference sample (too large to simulate in one call)
+        return stim, np.load(sample_path("fig04", n_samples, rep))
+    y = sample_from_pdf(**params, n_samples=n_samples, random_state=int(rng.integers(2**32)))
+    return stim, y
+
+
+def sample_stimulus(n_samples, rep, a, t0, v, z, seed=0):
+    """sample RTs with independent stimuli and stimulus-coded drift"""
+
+    rng = np.random.default_rng(np.random.SeedSequence([seed, rep]))
+    stim = 2 * rng.integers(2, size=n_samples) - 1
+    y = sample_from_pdf(a=a, t0=t0, v=v * stim, z=z, n_samples=n_samples, random_state=int(rng.integers(2**32)))
+    return stim, y
 
 
 def cov_to_corr(cov):
-    "ii to standard errors, ij to correlations"
+    """replace diagonal variances with SEs and off-diagonal covariances with correlations"""
 
     stderr = np.sqrt(np.diag(cov))
     corr = cov / np.outer(stderr, stderr)
@@ -42,11 +58,34 @@ def cov_to_corr(cov):
     return corr
 
 
+def simulation_metrics(params_df, covs_df, reference):
+    """summarize point/SE relative bias (%) and correlation error without trimming"""
+
+    names = list(params_df.columns)
+    columns = [f"{i},{j}" for i in names for j in names]
+    diagonal = [f"{p},{p}" for p in names]
+    pairs = [f"{p},{q}" for i, p in enumerate(names) for q in names[i + 1 :]]
+    empirical = pd.Series(cov_to_corr(np.cov(params_df.T)).flatten(), index=columns)
+    means = covs_df.groupby("estimator")[columns].mean()
+    point_reference = pd.Series(reference)
+    se_bias = 100 * (means[diagonal] / empirical[diagonal] - 1)
+    se_bias.columns = names
+    return {
+        "reference_parameters": reference,
+        "mean_parameters": params_df.mean().to_dict(),
+        "empirical_standard_errors": dict(zip(names, empirical[diagonal])),
+        "empirical_correlations": empirical[pairs].to_dict(),
+        "relative_point_bias_pct": (100 * (params_df.mean() - point_reference) / point_reference).to_dict(),
+        "relative_standard_error_bias_pct": se_bias.to_dict(orient="index"),
+        "mean_correlation_error": (means[pairs] - empirical[pairs]).to_dict(orient="index"),
+    }
+
+
 def zero_formatter():
     """format tick labels"""
 
     return FuncFormatter(
-        lambda v, _: ("0" if np.isclose(v, 0) else (f"{v:.2f}" if f"{v:.3f}".endswith("0") else f"{v:.3f}"))
+        lambda v, _: "0" if np.isclose(v, 0) else (f"{v:.2f}" if f"{v:.3f}".endswith("0") else f"{v:.3f}")
     )
 
 
@@ -72,7 +111,7 @@ def plot_parameter_distributions(params_df, true_params):
     g.map_lower(_lower_plot)
     g.map_diag(_diag_plot)
 
-    label_map = {"a": r"$a$", "t0": r"$t_0$", "v": r"$v$", "beta_v": r"$\beta_v$", "z": r"$z$"}
+    label_map = {"a": r"$a$", "t0": r"$t_0$", "v": r"$v$", "beta_a": r"$\beta_a$", "z": r"$z$", "abs_v": r"$|v|$"}
     for i, col in enumerate(params_df.columns):
         label = label_map[col]
         g.axes[-1, i].set_xlabel(label, fontsize=22)
@@ -102,7 +141,7 @@ def plot_covariance_distributions(covs_df, params_df):
 
     n_cols = g._ncol
     correlations = cov_to_corr(np.cov(params_df.T)).flatten()
-    label_map = {"a": r"$a$", "t0": r"$t_0$", "v": r"$v$", "beta_v": r"$\beta_v$", "z": r"$z$"}
+    label_map = {"a": r"$a$", "t0": r"$t_0$", "v": r"$v$", "beta_a": r"$\beta_a$", "z": r"$z$", "abs_v": r"$|v|$"}
     param_labels = [label_map[col] for col in params_df.columns]
     for idx, (ax, correlation) in enumerate(zip(g.axes.flat, correlations)):
         row, col = divmod(idx, n_cols)
@@ -114,6 +153,11 @@ def plot_covariance_distributions(covs_df, params_df):
             linestyle = "-" if row == col else "--"
             ax.axvline(x=correlation, c="r", lw=2, ls=linestyle)
             ax.xaxis.set_major_formatter(zero_formatter())
+            ticks = ax.get_xticks()
+            lo, hi = ax.get_xlim()
+            ticks = ticks[(ticks >= lo) & (ticks <= hi)]
+            if len(ticks) > 2:
+                ax.set_xticks(ticks[[0, -1]])
 
             if row == 0:
                 ax.set_xlabel(param_labels[col], fontsize=22)
@@ -128,86 +172,90 @@ def plot_covariance_distributions(covs_df, params_df):
 
 
 def main(setting, n_samples, n_repeats, n_jobs, prefer):
-    "fig02,03,04"
+    """plot and save fig02,03,04"""
 
-    kwargs = dict(n_samples=n_samples, n_repeats=n_repeats, random_state=0)
+    kwargs = dict(n_samples=n_samples, n_repeats=n_repeats, random_state=720261019 if setting == "persistent" else 0)
     figure_paths = {
         "constant": ("../results/fig02a", "../results/fig02b"),
-        "coherence": ("../results/fig03a", "../results/fig03b"),
-        "iid": ("../results/fig04a", "../results/fig04b"),
+        "time": ("../results/fig03a", "../results/fig03b"),
+        "persistent": ("../results/fig04a", "../results/fig04b"),
     }
     path_a, path_b = figure_paths[setting]
 
-    # DDM parameters, from Matzke 2009, Table 3 (Mean)
-    params = dict(a=0.63, t0=0.435, v=2.23, z=0.008)
-    params_s = dict(t0=0.018, v=1.33, z=0.37)
+    # shared Table 3 means in package units
+    params = dict(a=A, t0=T0, v=V, z=Z)
 
     def setup_constant():
-        """setup constant DDM parameters"""
+        """set up constant DDM parameters"""
 
-        param_names = ["a", "t0", "v", "z"]
+        param_names = ["a", "t0", "abs_v", "z"]
         cov_names = [f"{i},{j}" for i in param_names for j in param_names]
 
-        pseudotrue_params = params
+        pseudotrue_params = {"a": params["a"], "t0": params["t0"], "abs_v": params["v"], "z": params["z"]}
 
-        X = pd.DataFrame({"intercept": np.ones(kwargs["n_samples"])})
-        ys = sample_from_pdf(**params, **kwargs)
-        ddm = DriftDiffusionModel(cov_estimator="all")
-        return X, ys, ddm, param_names, cov_names, pseudotrue_params
+        def sample(rep):
+            # estimate drift magnitude and side bias from stimulus direction
+            stim, y = sample_stimulus(n_samples, rep, **params, seed=kwargs["random_state"])
+            return pd.DataFrame({"stim": stim}), y
 
-    def setup_coherence():
-        """setup v as linear function of coherence"""
+        ddm = DriftDiffusionModel(v="-1+stim", cov_estimator="all", autocorrelation_lags=1, p_outlier=0)
+        return sample, ddm, param_names, cov_names, pseudotrue_params
 
-        param_names = ["a", "t0", "beta_v", "z"]
+    def setup_time():
+        """set up a linear boundary trend within each session"""
+
+        param_names = ["beta_a", "t0", "abs_v", "z"]
         cov_names = [f"{i},{j}" for i in param_names for j in param_names]
 
-        beta_v = 1
-        coh = np.linspace(
-            params["v"] + params_s["v"] * np.sqrt(3), params["v"] - params_s["v"] * np.sqrt(3), kwargs["n_samples"]
-        )
-        v_coh = beta_v * coh
-        pseudotrue_params = {"a": params["a"], "t0": params["t0"], "beta_v": beta_v, "z": params["z"]}
+        beta_a = params["a"]
+        time = np.linspace(1 - A_TREND, 1 + A_TREND, kwargs["n_samples"])
+        a_time = beta_a * time
+        pseudotrue_params = {"beta_a": beta_a, "t0": params["t0"], "abs_v": params["v"], "z": params["z"]}
 
-        X = pd.DataFrame({"intercept": np.ones(kwargs["n_samples"]), "coherence": coh})
-        ys = sample_from_pdf(a=params["a"], t0=params["t0"], v=v_coh, z=params["z"], **kwargs)
-        ddm = DriftDiffusionModel(v="-1+coherence", cov_estimator="all", p_outlier=1e-12)
-        return X, ys, ddm, param_names, cov_names, pseudotrue_params
+        def sample(rep):
+            stim, y = sample_stimulus(n_samples, rep, **{**params, "a": a_time}, seed=kwargs["random_state"])
+            return pd.DataFrame({"time": time, "stim": stim}), y
 
-    def setup_iid():
-        """setup t0, v, z to vary iid"""
+        ddm = DriftDiffusionModel(a="-1+time", v="-1+stim", cov_estimator="all", autocorrelation_lags=1, p_outlier=0)
+        return sample, ddm, param_names, cov_names, pseudotrue_params
 
-        param_names = ["a", "t0", "v", "z"]
+    def setup_persistent():
+        """fit stimulus effects while omitting the hidden engagement state"""
+
+        param_names = ["a", "t0", "abs_v", "z"]
         cov_names = [f"{i},{j}" for i in param_names for j in param_names]
 
-        n = 10_000
-        X_pt = pd.DataFrame({"intercept": np.ones(n)})
-        t0_iid, v_iid, z_iid = iid_params(n, params, params_s)
-        y_pt = sample_from_pdf(
-            a=params["a"], t0=t0_iid, v=v_iid, z=z_iid, n_samples=n, n_repeats=1, random_state=kwargs["random_state"]
-        )
-        ddm = DriftDiffusionModel()
-        ddm.fit(X_pt, y_pt)
-        pseudotrue_params = dict(zip(param_names, ddm.params_))
+        ddm = DriftDiffusionModel(v="-1+stim", cov_estimator="all", autocorrelation_lags=60, p_outlier=0)
 
-        X = pd.DataFrame({"intercept": np.ones(kwargs["n_samples"])})
-        t0_iid, v_iid, z_iid = iid_params(kwargs["n_samples"], params, params_s)
-        ys = sample_from_pdf(a=params["a"], t0=t0_iid, v=v_iid, z=z_iid, **kwargs)
-        ddm = DriftDiffusionModel(cov_estimator="all")
-        return X, ys, ddm, param_names, cov_names, pseudotrue_params
+        # large-sample reference (mean of MLE_FITS fits) before repeats
+        thetas = []
+        for rep in tqdm(range(REP, REP + MLE_FITS), desc="pseudo-true"):
+            stim, y = sample_persistent(MLE_TRIALS, rep, seed=kwargs["random_state"])
+            thetas.append(pseudotrue_4p(ddm, pd.DataFrame({"stim": stim}), y))
+        pseudotrue_params = dict(zip(param_names, np.mean(thetas, axis=0).tolist()))
+        print("pseudo-true:", {name: round(value, 6) for name, value in pseudotrue_params.items()})
+
+        def sample(rep):
+            # fit stimulus direction only
+            stim, y = sample_persistent(n_samples, rep, seed=kwargs["random_state"])
+            return pd.DataFrame({"stim": stim}), y
+
+        return sample, ddm, param_names, cov_names, pseudotrue_params
 
     if setting == "constant":
-        X, ys, ddm, param_names, cov_names, pseudotrue_params = setup_constant()
-    elif setting == "coherence":
-        X, ys, ddm, param_names, cov_names, pseudotrue_params = setup_coherence()
-    elif setting == "iid":
-        X, ys, ddm, param_names, cov_names, pseudotrue_params = setup_iid()
+        sample, ddm, param_names, cov_names, pseudotrue_params = setup_constant()
+    elif setting == "time":
+        sample, ddm, param_names, cov_names, pseudotrue_params = setup_time()
+    elif setting == "persistent":
+        sample, ddm, param_names, cov_names, pseudotrue_params = setup_persistent()
     else:
-        raise ValueError("choose 'constant', 'coherence', or 'iid'")
+        raise ValueError("choose 'constant', 'time', or 'persistent'")
 
     @delayed
     def run_simulation(rep):
         ddm_cp = clone(ddm)
-        ddm_cp.fit(X, ys[:, rep])
+        X, y = sample(rep)
+        ddm_cp.fit(X, y)
         covs_ = [
             {"estimator": k, **{cov_names[i]: val for i, val in enumerate(cov_to_corr(v).flatten())}}
             for k, v in ddm_cp.covariance_.items()
@@ -220,6 +268,11 @@ def main(setting, n_samples, n_repeats, n_jobs, prefer):
         params_df = pd.DataFrame(params_, columns=param_names)
         covs_df = pd.DataFrame([row for c in covs_ for row in c])
 
+    metrics = dict(setting=setting, **kwargs, **simulation_metrics(params_df, covs_df, pseudotrue_params))
+    metrics_path = Path(f"{path_a[:-1]}-metrics.json")
+    metrics_path.write_text(json.dumps(metrics, indent=2, allow_nan=False) + "\n")
+    print("metrics:", metrics_path)
+
     fig = plot_parameter_distributions(params_df, pseudotrue_params)
     fig.savefig(path_a)
 
@@ -228,11 +281,11 @@ def main(setting, n_samples, n_repeats, n_jobs, prefer):
 
 
 if __name__ == "__main__":
-    """set script defaults"""
+    # set script defaults
 
     parser = argparse.ArgumentParser(description="Figures 02-04: Simulation Results")
     parser.add_argument(
-        "--setting", type=str, choices=["constant", "coherence", "iid"], default="constant", help="simulation setting"
+        "--setting", type=str, choices=["constant", "time", "persistent"], default="constant", help="simulation setting"
     )
     parser.add_argument("--n-samples", type=int, default=1000, help="number of trials to simulate per repeat")
     parser.add_argument("--n-repeats", type=int, default=900, help="number of simulation repeats")
