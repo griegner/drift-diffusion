@@ -14,7 +14,7 @@ This repository provides a computationally efficient method for estimating drift
 
 *Method Implementation*: The `drift-diffusion` package can be installed and used in your own research by following the installation instructions and usage examples below.
 
-*Paper Reproduction*: The accompanying Code Ocean capsule enables readers to run, verify, and modify the code and data in the cloud. The results reported in the bioRxiv paper can be reproduced at [CO.5868634.v1](https://doi.org/10.24433/CO.5868634.v1).
+*Paper Reproduction*: The accompanying Code Ocean capsule enables readers to run, verify, and modify the code and data in the cloud. The results reported in the paper can be reproduced at [CO.5868634.v2](https://doi.org/10.24433/CO.5868634.v2).
 
 *Citation*:
 ```bibtex
@@ -115,10 +115,16 @@ excluded from optimization but included in likelihood evaluation.
 ```
 .
 ├── code/
-│   ├── fig*.py                         <- python scripts for figures 1-7
+│   ├── fig*.py                         <- python scripts for figures 1-8
+│   ├── ddm7p.py                        <- seven-parameter ddm likelihood and sampler (hssm)
+│   ├── pseudotrue.py                   <- pseudo-true parameters from large-sample fits
+│   ├── settings.py                     <- simulation settings shared across figures
+│   ├── fit_process.py                  <- parallel fits with timeouts (figure 8)
+│   ├── config.json                     <- plot settings
 │   └── run.sh                          <- bash script that runs all python scripts
 ├── data/
-│   └── Rat195Vectors_290426.csv        <- dataset used in paper
+│   ├── Rat195Vectors_290426.csv        <- dataset used in paper (Dryad doi:10.5061/dryad.hhmgqnkxb)
+│   └── fig*/                           <- saved fits and simulated samples (Code Ocean only)
 ├── environment/                        <- compute environment
 ├── metadata/                           <- title/abstract
 └── results/                            <- outputs of reproducible run
