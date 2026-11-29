@@ -1,155 +1,205 @@
 #!/usr/bin/env python
 
-"""Figure 07: MLE vs MCMC"""
+"""figure 07: pupil-dependent drift and conditional accuracy"""
+
+# compare covariate/constant 4p fits with a 7p model of iid variability
 
 import argparse
 import json
-import time
 
+import arviz as az
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import seaborn.objects as so
-from hssm import HSSM
-from joblib import Parallel, delayed
+from ddm7p import CHAINS, TUNE, logp_full_ddm, sample_full_ddm
+from matplotlib.colors import to_rgb
+from scipy.stats import binomtest
+from settings import PUPIL_SD, T0, V_PUPIL_ETA, A, V, Z, pupil_trace
 
-from drift_diffusion.model import DriftDiffusionModel
+from drift_diffusion.model import DriftDiffusionModel, pdf
 from drift_diffusion.sim import sample_from_pdf
 
-with open("./config.json") as f:
-    rc_params = json.load(f)["rc-params"]
-    rc_params["xtick.labelsize"] = 14
-    rc_params["ytick.labelsize"] = 14
-    plt.rcParams.update(rc_params)
-    so.Plot.config.theme.update(plt.rcParams)
+
+def conditional_accuracy(rt, a, t0, v, z, err=1e-3, *, correct_boundary=1):
+    """compute accuracy by RT, with correct_boundary=+1 (R) or -1 (L) per trial"""
+
+    # use task-defined correct boundaries
+    a, t0, v, z, correct_boundary = np.broadcast_arrays(*[np.atleast_1d(p) for p in (a, t0, v, z, correct_boundary)])
+    if not np.isin(correct_boundary, [-1, 1]).all():
+        raise ValueError("correct_boundary must contain only -1 or +1")
+
+    def _density(response):
+        return np.column_stack(
+            [np.where(t > t0, pdf(response * np.where(t > t0, t, t0 + 1), a, t0, v, z, err), 0) for t in rt]
+        )
+
+    f_upper, f_lower = _density(1), _density(-1)
+    f_correct = np.average(np.where(correct_boundary[:, None] == 1, f_upper, f_lower), axis=0)
+    f_total = np.average(f_upper + f_lower, axis=0)
+    return np.divide(f_correct, f_total, out=np.full_like(f_total, np.nan), where=f_total > 0)
 
 
-def fit_mle(X, y):
-    """MLE with non-robust uncertainties"""
+def conditional_accuracy_full(rt, v_coherence, a, z, t, sz, sv, st, *, coherence):
+    """compute accuracy by RT over iid v, z, and t0 variability"""
 
-    mle = DriftDiffusionModel(cov_estimator="sample-hessian", p_outlier=1e-12)
-    t0 = time.time()
-    mle.fit(X, y, params0=np.array([1.0, 0.1, 0.1, 0.1]))
-    runtime = time.time() - t0
-    return runtime, mle.params_, np.sqrt(np.diag(mle.covariance_))
+    # stimulus-coded drift; weight each stimulus direction by its frequency
+    rt = np.asarray(rt, dtype=float)
 
+    def density(response, c):
+        data = np.column_stack((rt, np.full_like(rt, response)))
+        return np.exp(logp_full_ddm(data, c * v_coherence, a, z, t, sz, sv, st))  # positional only
 
-def fit_mcmc(y_df, seed=None):
-    """MCMC with non-robust uncertainties"""
-
-    mcmc = HSSM(data=y_df, model="ddm")
-    t0 = time.time()
-    mcmc.sample(cores=1, quiet=True, initvals={"a": 1.0, "t": 0.1, "v": 0.1, "z": 0.55}, random_seed=seed)
-    runtime = time.time() - t0
-    params_, unc_ = mcmc.summary().loc[["a", "t", "v", "z"], ["mean", "sd"]].to_numpy().T
-    params_[-1], unc_[-1] = 2 * params_[-1] - 1, 2 * unc_[-1]  # rescale z to (-1, 1)
-    return runtime, params_, unc_
+    weights = {c: np.mean(coherence == c) for c in (1, -1)}
+    f_correct = sum(w * density(c, c) for c, w in weights.items())
+    f_error = sum(w * density(-c, c) for c, w in weights.items())
+    return f_correct / (f_correct + f_error)
 
 
-def bias_sd_rmse(params, params_):
-    """params (true values), params_ (matrix of estimates)"""
-
-    params_mean_ = params_.mean(axis=0)
-    bias_ = np.mean(params_ - params, axis=0)
-    sd_ = np.sqrt(np.mean((params_ - params_mean_) ** 2, axis=0))
-    rmse_ = np.sqrt(np.mean((params_ - params) ** 2, axis=0))
-    return bias_, sd_, rmse_
+SEED = 7
+DRAWS = 2000  # longer than the ddm7p default so the single 7p fit reaches r_hat <= 1.01
 
 
-def summarize_method(n, method, runtime, params, params_, uncs_):
-    """params (true key-values), params_ (matrix of estimates)"""
+def main(n_trials=1000, seed=SEED, chains=CHAINS, tune=TUNE, draws=DRAWS):
+    """plot and save fig07"""
 
-    param_names = list(params)
-    true_params = np.asarray(list(params.values()))
-    runtime_mean = float(np.mean(runtime))
-    metrics = {
-        "param": bias_sd_rmse(true_params, params_),
-        "unc": bias_sd_rmse(params_.std(axis=0), uncs_),
+    with open("./config.json") as f:
+        plt.rcParams.update(json.load(f)["rc-params"])
+    plt.rcParams["font.size"] = 12
+    rng = np.random.default_rng(seed)
+
+    # unlike fig08, centre and scale this session's pupil (mean 0, SD PUPIL_SD) so drift has mean V and SD ETA
+    pupil = pupil_trace(rng, 1, n_trials)[0]
+    pupil_centered = PUPIL_SD * (pupil - pupil.mean()) / pupil.std()
+    coherence = rng.choice([-1, 1], n_trials)
+
+    # population drift mean and SD from Table 3 (V, ETA); positive coherence makes R correct
+    beta_pupil = V_PUPIL_ETA
+    beta_coherence = V + beta_pupil * pupil_centered.mean()  # constant model's session drift
+    v_pupil = coherence * (V + beta_pupil * pupil_centered)
+    params = dict(a=A, t0=T0, v=v_pupil, z=Z)
+
+    # --seed varies pupil and stimuli; retain the original RT sampling stream
+    ys = sample_from_pdf(**params, n_samples=n_trials, random_state=0)
+    choices, rts = np.sign(ys), np.abs(ys)
+
+    print(f"|v| range: {np.abs(v_pupil).min():.3f} to {np.abs(v_pupil).max():.3f}")
+    print(f"accuracy: {(choices == coherence).mean():.3f}")
+
+    X = pd.DataFrame({"coherence": coherence, "pupil_centered": pupil_centered})
+    param_names = ("a", "t0", "v", "z")
+    constant = DriftDiffusionModel(a="1", t0="1", v="0 + coherence", z="1", p_outlier=0).fit(X, ys)
+    covariate = DriftDiffusionModel(
+        a="1 + pupil_centered",
+        t0="1 + pupil_centered",
+        v="0 + coherence + coherence:pupil_centered",
+        z="1 + pupil_centered",
+        p_outlier=0,
+    ).fit(X, ys)
+    models = {"constant": constant, "covariate": covariate}
+    estimates = covariate.params_.reshape(4, 2)
+    errors = np.sqrt(np.diag(covariate.covariance_)).reshape(4, 2)
+    for name, estimate, error in zip(param_names, estimates[:, 1], errors[:, 1]):
+        target = beta_pupil if name == "v" else 0
+        print(f"{name} pupil slope: true={target:.3f}, fitted={estimate:.3f} +/- {error:.3f}")
+
+    print(
+        f"coherence coefficient: true={beta_coherence:.3f}, "
+        f"fitted={constant.params_[2]:.3f} +/- {np.sqrt(constant.covariance_[2, 2]):.3f}"
+    )
+
+    # 7p posterior means
+    names = ("v_coherence", "a", "z", "t", "sz", "sv", "st")
+    ddm_hssm = sample_full_ddm(
+        pd.DataFrame({"rt": rts, "response": choices.astype(int), "coherence": coherence}),
+        "coherence",
+        chains=chains,
+        tune=tune,
+        draws=draws,
+        seed=seed,
+    )
+    print(az.summary(ddm_hssm.traces, var_names=list(names), round_to=3)[["mean", "sd", "r_hat", "ess_bulk"]])
+    params_hssm = {name: float(ddm_hssm.traces.posterior[name].mean()) for name in names}
+    trial = np.arange(1, n_trials + 1)
+    v_example = rng.normal(params_hssm["v_coherence"], params_hssm["sv"], n_trials)
+
+    # RT deciles: accuracy and 95% binomial intervals
+    decile = np.digitize(rts, np.quantile(rts, np.linspace(0, 1, 11))[1:-1])
+    correct = choices == coherence
+    tests = [binomtest(correct[decile == b].sum(), np.sum(decile == b)) for b in range(10)]
+    rt_bins = [rts[decile == b].mean() for b in range(10)]
+    accuracy_bins = np.array([test.statistic for test in tests])
+    ci_lower, ci_upper = np.array([test.proportion_ci(method="wilson") for test in tests]).T
+
+    # start model curves at the first empirical RT-bin center.
+    rt_grid = np.linspace(min(rt_bins), max(2, max(rt_bins)), 100)
+    accuracy_sim = conditional_accuracy(rt_grid, **params, correct_boundary=coherence)
+    accuracy_hssm = conditional_accuracy_full(rt_grid, **params_hssm, coherence=coherence)
+
+    fits = {}
+    for key, ddm in models.items():
+        bands = ddm.g(X, alpha=0.05)  # pointwise 95% CIs
+        accuracy = conditional_accuracy(
+            rt_grid, **{name: band["g"] for name, band in bands.items()}, correct_boundary=coherence
+        )
+        fits[key] = (bands["v"], accuracy)
+
+    labels = {
+        "true": "True DDM",
+        "constant": "Constant 4p MLE",
+        "covariate": "Pupil-Dependent 4p MLE",
+        "variable": "Across-Trial Variability 7p MCMC",
     }
-    return [
-        {
-            "n": n,
-            "method": method,
-            "estimate": estimate,
-            "param": param_name,
-            "runtime": runtime_mean,
-            "bias": bias_value,
-            "sd": sd_value,
-            "rmse": rmse_value,
-        }
-        for estimate, (bias_, sd_, rmse_) in metrics.items()
-        for param_name, bias_value, sd_value, rmse_value in zip(param_names, bias_, sd_, rmse_)
+    axes_labels = [
+        dict(xlabel="Trial", ylabel=r"$|v|$", title="A. Pupil-Dependent Drift Rate"),
+        dict(xlabel="RT", ylabel="ACC", title="B. Conditional Accuracy Function"),
     ]
+    strength = 0.3
+    colors = {
+        key: strength * np.array(to_rgb(color)) + (1 - strength)
+        for key, color in [("constant", "k"), ("covariate", "r"), ("variable", "#3b6fb6")]
+    }
 
-
-def main(n_samples, n_repeats, n_jobs, prefer, csv):
-    """fig08"""
-
-    # true parameters and sample sizes to test
-    params = {"a": 0.63, "t0": 0.435, "v": 2.23, "z": 0.008}
-
-    @delayed
-    def run_simulation(rep, n):
-        X = pd.DataFrame({"intercept": np.ones(n)})
-        y = sample_from_pdf(**params, n_samples=n, random_state=rep + n)
-        y_df = pd.DataFrame({"rt": np.abs(y), "response": np.sign(y)})
-        return fit_mle(X, y), fit_mcmc(y_df, seed=rep + n)
-
-    if csv:
-        df = pd.read_csv("../data/fig07.csv", index_col=0)
-        n_samples = list(df["n"].drop_duplicates())
-    else:
-        # compare both models across sample sizes using normalized absolute error
-        df = []
-        for n in n_samples:
-            with Parallel(n_jobs=n_jobs, prefer=prefer) as parallel:
-                results = parallel(run_simulation(rep, n) for rep in range(n_repeats))
-                mle, mcmc = zip(*results)
-
-            for method, values in (("mle", mle), ("mcmc", mcmc)):
-                runtime, params_, uncs_ = map(np.stack, zip(*values))
-                df.extend(summarize_method(n, method, runtime, params, params_, uncs_))
-
-        df = pd.DataFrame.from_records(df)
-        # df.to_csv("../data/fig07.csv") # saved for macOS 11CPU, 18GB RAM run on 30APR2026
-
-    # fig07
-    df_plot = (
-        df.melt(id_vars=["n", "method", "estimate", "param"], value_vars=["runtime", "rmse"])
-        .assign(panel=lambda x: x["variable"].where(x["variable"].eq("runtime"), x["estimate"]))
-        .query("not (panel == 'runtime' and param != 'a')")
+    fig, axs = plt.subplots(1, 2, figsize=(12, 3.4), width_ratios=[2, 1], layout="constrained")
+    axs[0].plot(trial, np.abs(v_example), color=colors["variable"], lw=0.65, zorder=1)
+    axs[0].plot(trial, np.abs(v_pupil), "--", color="k", lw=1.6, zorder=3)
+    axs[1].plot(rt_grid, accuracy_sim, "--", color="k", lw=1.6, label=labels["true"])
+    for key, (band, accuracy) in fits.items():
+        lower, upper = band["-"], band["+"]
+        abs_lower = np.where(lower * upper <= 0, 0, np.minimum(np.abs(lower), np.abs(upper)))
+        abs_upper = np.maximum(np.abs(lower), np.abs(upper))
+        axs[0].fill_between(trial, abs_lower, abs_upper, color=colors[key], zorder=2)
+        axs[1].plot(rt_grid, accuracy, color=colors[key], lw=2, label=labels[key])
+    axs[1].plot(rt_grid, accuracy_hssm, color=colors["variable"], lw=2, label=labels["variable"])
+    axs[1].errorbar(
+        rt_bins,
+        accuracy_bins,
+        yerr=[accuracy_bins - ci_lower, ci_upper - accuracy_bins],
+        fmt="o",
+        color="k",
+        ms=4,
+        elinewidth=1,
+        zorder=0,
+        label="Simulated Data (95% CI)",
     )
+    for ax, text in zip(axs, axes_labels):
+        ax.set(**text)
+    axs[1].set_ylim(0.5, 1.0)
+    axs[1].legend(loc="lower left", fontsize=9, frameon=False)
 
-    (
-        so.Plot(df_plot, x="n", y="value", color="param", marker="param", linestyle="method")
-        .facet(col="panel")
-        .layout(size=(15, 4))
-        .add(so.Dot(pointsize=8))
-        .add(so.Line())
-        .scale(color="binary_r", x=so.Nominal(order=n_samples))
-        .share(y=False)
-        .label(x="n Trials", y="")
-        .save("../results/fig07")
-    )
+    fig.savefig("../results/fig07.svg")
+    plt.close(fig)
 
 
 if __name__ == "__main__":
-    """set script defaults"""
+    # set script defaults
 
-    parser = argparse.ArgumentParser(description="Figure 07: MLE vs MCMC")
-    parser.add_argument(
-        "--n-samples",
-        nargs="+",
-        type=int,
-        default=[500, 1000, 5000, 10000],
-        help="number of trials to simulate per repeat (space-separated list of ints)",
-    )
-    parser.add_argument("--n-repeats", type=int, default=100, help="number of simulation repeats")
-    parser.add_argument("--n-jobs", type=int, default=-1, help="number of parallel jobs")
-    parser.add_argument(
-        "--prefer", choices=["processes", "threads"], default="processes", help="joblib parallel backend"
-    )
-    parser.add_argument("--csv", action="store_true", help="load precomputed results from data/fig07.csv")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--n-trials", type=int, default=1000)
+    parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--chains", type=int, default=CHAINS, help="MCMC chains, run in parallel")
+    parser.add_argument("--tune", type=int, default=TUNE, help="MCMC (Slice) tuning iterations per chain")
+    parser.add_argument("--draws", type=int, default=DRAWS, help="MCMC (Slice) draws per chain")
     args = parser.parse_args()
-
-    main(n_samples=args.n_samples, n_repeats=args.n_repeats, n_jobs=args.n_jobs, prefer=args.prefer, csv=args.csv)
+    if args.n_trials < 2:
+        parser.error("--n-trials must be at least 2")
+    main(n_trials=args.n_trials, seed=args.seed, chains=args.chains, tune=args.tune, draws=args.draws)
