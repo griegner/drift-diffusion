@@ -20,16 +20,7 @@ __pycache__/
 # derived data (fits, simulated samples): on Code Ocean, not in git; git holds only the Dryad data
 /data/fig*/
 
-# local notes and manuscript drafts
+# local notes/scripts
 /notes/
 /docs-v0/
-/fig08.md
 /osync.sh
-/revisions.md
-/reviewer-response-assessment.md
-/tracked-changes.md
-/docs/manuscript/00-main-clean*.pdf
-/docs/manuscript/00-main-clean*.tex
-/docs/manuscript/00-main-tracked.pdf
-/docs/manuscript/00-main-tracked.tex
-/docs/manuscript/neural-comp-response-draft.pdf

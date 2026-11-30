@@ -1,0 +1,1281 @@
+% Tracked manuscript generated with latexdiff 1.4.0 (CFONT style).
+% Old: docs-v0/manuscript/00-main.tex; new: docs/manuscript/00-main.tex.
+% Only current figures, at 80% of their original requested widths.
+% Continuous line numbers cover the abstract, main text, and references.
+% Bibliography includes the union of both versions' citations.
+% Blue references are newly cited; red references are no longer cited.
+% Build compatibility: subcaptionsetup is expressed as captionsetup[sub].
+\documentclass[12pt]{article}
+%DIF LATEXDIFF DIFFERENCE FILE
+%DIF DEL Submitted manuscript (docs-v0/manuscript)
+%DIF ADD Revised manuscript (docs/manuscript)
+
+%DIF 3c3
+%DIF < \usepackage[margin=1.375in]{geometry} % 1 3/8 inch on all sides
+%DIF -------
+% \usepackage[margin=1.375in]{geometry} % 1 3/8 inch on all sides %DIF >
+%DIF -------
+
+\usepackage{subfiles} % include subfiles
+\usepackage{fullpage} % 1-in margins
+\usepackage{amsmath, amsfonts, amssymb, mathrsfs, bm, mathtools} % equations
+\mathtoolsset{showonlyrefs} % only number referenced equations
+\usepackage{graphicx} % figures
+\usepackage{subcaption} % captions
+%DIF 11a11-12
+\captionsetup[sub]{margin=0.25cm} %DIF >
+\captionsetup[SCfigure]{font=small} %DIF >
+%DIF -------
+\usepackage[rightcaption, raggedright]{sidecap} % side captions
+\sidecaptionvpos{figure}{t} % align top
+\usepackage{float} % figures
+\usepackage{placeins} % \FloatBarrier
+\usepackage{natbib} % citations + references
+%DIF 15c17
+%DIF < \bibliographystyle{apalike} % citations + references
+%DIF -------
+\bibliographystyle{apalike-ejor} % citations + references %DIF >
+%DIF -------
+\renewcommand{\familydefault}{\sfdefault} % font: CMU sans serif
+\usepackage{parskip} % no indents
+\usepackage{xcolor} % links
+\usepackage[colorlinks=true, linkcolor=gray, citecolor=gray, urlcolor=gray]{hyperref} % links
+\usepackage[bottom]{footmisc} % footnote
+
+
+% title + authors%
+\title{\Large Quantifying uncertainty in drift diffusion models of decision making under temporal dependence and parameter variability}
+\author{Gabriel Riegner $^{1}$, Armin Schwartzman $^{1,2}$, Pamela Reinagel $^{3}$\\
+{\small $^{1}$Halicio\u{g}lu Data Science Institute, University of California San Diego}\\
+{\small $^{2}$Division of Biostatistics, University of California San Diego}\\
+{\small $^{3}$Department of Neurobiology, University of California San Diego}\\
+}
+\date{}
+%DIF PREAMBLE EXTENSION ADDED BY LATEXDIFF
+%DIF CFONT PREAMBLE %DIF PREAMBLE
+\RequirePackage{color}\definecolor{RED}{rgb}{1,0,0}\definecolor{BLUE}{rgb}{0,0,1} %DIF PREAMBLE
+\DeclareOldFontCommand{\sf}{\normalfont\sffamily}{\mathsf} %DIF PREAMBLE
+\providecommand{\DIFaddtex}[1]{{\protect\color{blue} \sf #1}} %DIF PREAMBLE
+\providecommand{\DIFdeltex}[1]{{\protect\color{red} \scriptsize #1}} %DIF PREAMBLE
+%DIF SAFE PREAMBLE %DIF PREAMBLE
+\providecommand{\DIFaddbegin}{} %DIF PREAMBLE
+\providecommand{\DIFaddend}{} %DIF PREAMBLE
+\providecommand{\DIFdelbegin}{} %DIF PREAMBLE
+\providecommand{\DIFdelend}{} %DIF PREAMBLE
+\providecommand{\DIFmodbegin}{} %DIF PREAMBLE
+\providecommand{\DIFmodend}{} %DIF PREAMBLE
+%DIF FLOATSAFE PREAMBLE %DIF PREAMBLE
+\providecommand{\DIFaddFL}[1]{\DIFadd{#1}} %DIF PREAMBLE
+\providecommand{\DIFdelFL}[1]{\DIFdel{#1}} %DIF PREAMBLE
+\providecommand{\DIFaddbeginFL}{} %DIF PREAMBLE
+\providecommand{\DIFaddendFL}{} %DIF PREAMBLE
+\providecommand{\DIFdelbeginFL}{} %DIF PREAMBLE
+\providecommand{\DIFdelendFL}{} %DIF PREAMBLE
+%DIF HYPERREF PREAMBLE %DIF PREAMBLE
+\providecommand{\DIFadd}[1]{\texorpdfstring{\DIFaddtex{#1}}{#1}} %DIF PREAMBLE
+\providecommand{\DIFdel}[1]{\texorpdfstring{\DIFdeltex{#1}}{}} %DIF PREAMBLE
+%DIF END PREAMBLE EXTENSION ADDED BY LATEXDIFF
+\emergencystretch=3em
+\hypersetup{hypertexnames=false}
+\usepackage{lineno}
+\usepackage{etoolbox}
+\renewcommand\linenumberfont{\normalfont\tiny\sffamily\color{gray}}
+\setlength\linenumbersep{10pt}
+\BeforeBeginEnvironment{equation}{\begin{linenomath}}
+\AfterEndEnvironment{equation}{\end{linenomath}}
+\BeforeBeginEnvironment{align}{\begin{linenomath}}
+\AfterEndEnvironment{align}{\end{linenomath}}
+\BeforeBeginEnvironment{align*}{\begin{linenomath}}
+\AfterEndEnvironment{align*}{\end{linenomath}}
+
+\begin{document}
+\maketitle
+\begin{center}\small Tracked changes: \textcolor{blue}{additions}; \textcolor{red}{deletions}.\end{center}
+
+
+\linenumbers
+\section*{Abstract}
+
+Decision-making behavior changes over time, exhibiting temporal correlation and nonstationarity. Existing drift diffusion model (DDM) fitting methods \DIFdelbegin \DIFdel{either do not provide uncertainty quantification of parameter estimates , or uncertainty quantification relies on restrictive assumptions }\DIFdelend \DIFaddbegin \DIFadd{often omit uncertainty estimates or assume }\DIFaddend that decisions are independent and \DIFdelbegin \DIFdel{that parameters remain constantover time, potentially underestimating the uncertainty }\DIFdelend \DIFaddbegin \DIFadd{parameters constant, and so tend to underestimate uncertainty when parameter variability or temporal dependence is unmodeled}\DIFaddend . To address these limitations, we \DIFdelbegin \DIFdel{propose }\DIFdelend \DIFaddbegin \DIFadd{formalize and evaluate }\DIFaddend a computationally efficient \DIFdelbegin \DIFdel{method for estimating analytical uncertainties in DDM parameters that are robust to temporal dependence and }\DIFdelend \DIFaddbegin \DIFadd{pseudo-maximum likelihood (pseudo-MLE) method that models systematic parameter variation through covariates and provides analytical uncertainty estimates robust to }\DIFaddend unmodeled parameter variability \DIFdelbegin \DIFdel{, while explicitly modeling nonstationary variability through covariates. We apply this }\DIFdelend \DIFaddbegin \DIFadd{and temporal dependence. We establish its large-sample properties, assess parameter and uncertainty recovery in realistic simulations, and apply the }\DIFaddend method to rat \DIFdelbegin \DIFdel{decision-making }\DIFdelend \DIFaddbegin \DIFadd{decision making }\DIFaddend in a two-alternative forced-choice \DIFaddbegin \DIFadd{(2AFC) }\DIFaddend visual task, revealing dynamic decision-making states across multiple timescales. \DIFdelbegin \DIFdel{A }\DIFdelend \DIFaddbegin \DIFadd{The main advantage of this approach is that it provides accurate confidence intervals even when unmodeled variability is present in the data, whereas existing methods can provide unrealistically narrow intervals that could lead to spurious inferences. A secondary advantage is that it is computationally fast, fitting tens of thousands of trials in minutes. The pseudo-MLE approach can in principle be adapted to any model with a differentiable closed-form reaction time density. This makes it complementary to existing methods, which can fit a wider class of models. A }\DIFaddend Python implementation of the method is provided.
+
+\vfill
+\noindent\textit{Keywords:} sequential decision making, perceptual decisions, time-series analysis, DDM, 2AFC
+\thispagestyle{empty}
+\newpage
+\setcounter{page}{1}
+
+
+
+\section{Introduction}
+
+\subsection{Perceptual Decision Making in Naturalistic Settings}
+Perceptual decision making is the process of making decisions based on sensory information. \DIFdelbegin \DIFdel{While often studied in static contexts, in naturalistic settings }\DIFdelend \DIFaddbegin \DIFadd{Even in highly controlled experiments, }\DIFaddend these decisions are rarely stable; rather, they \DIFdelbegin \DIFdel{rely on }\DIFdelend \DIFaddbegin \DIFadd{emerge from }\DIFaddend the interplay between multiple interleaved decision states \DIFdelbegin \DIFdel{\citep{ashwood_mice_2022, roy_extracting_2021} }\DIFdelend that are richly structured in time \DIFdelbegin \DIFdel{\citep{duffy_disentangling_2025, urai_structure_2025, danskin_exponential_2023, perquin_temporal_2023, cochrane_multiple_2023}}\DIFdelend \DIFaddbegin \DIFadd{\citep{roy_efficient_2018, roy_extracting_2021, ashwood_mice_2022, duffy_disentangling_2025, urai_structure_2025, danskin_exponential_2023, perquin_temporal_2023, cochrane_multiple_2023}}\DIFaddend . The dominant theoretical models of these two-alternative forced-choice (2AFC) decisions are sequential sampling models, which postulate that decisions are made upon the sequential analysis of evidence \citep{shadlen_speed_2006, asadpour_rodents_2024}. These models are supported by substantial neural evidence and underlying computational principles that describe the noisy accumulation of evidence leading to a choice \citep{shadlen_speed_2006, steinemann_direct_2024, bogacz_physics_2006, asadpour_rodents_2024, deakin_support_2024}.
+
+\subsection{The Drift Diffusion Model (DDM)}
+\DIFdelbegin \DIFdel{As a special case, the drift diffusion model (DDM) has a }\DIFdelend \DIFaddbegin \DIFadd{We consider the DDM, a sequential sampling model with a }\DIFaddend long history of describing decision making\DIFdelbegin \DIFdel{, parameterizing the unobserved, latent decision-making state through which }\DIFdelend \DIFaddbegin \DIFadd{. Its latent diffusion process accumulates }\DIFaddend noisy sensory evidence \DIFdelbegin \DIFdel{is integrated over time }\DIFdelend until it reaches a decision bound\DIFdelbegin \DIFdel{\citep{stone_models_1960, ratcliff_theory_1978, shadlen_neural_2001}. As the canonical model of sequential decision making, it provides a single mechanism that simultaneously explains which choice is made and how long it takes }\DIFdelend \DIFaddbegin \DIFadd{, explaining both the choice and the time taken }\DIFaddend to make it \DIFaddbegin \DIFadd{\citep{stone_models_1960, ratcliff_theory_1978, shadlen_neural_2001}}\DIFaddend . The model translates \DIFdelbegin \DIFdel{latent variables }\DIFdelend \DIFaddbegin \DIFadd{the latent diffusion process }\DIFaddend into observed behavior via \DIFdelbegin \DIFdel{four }\DIFdelend parameters that together define the \DIFaddbegin \DIFadd{\emph{decision-making state}; elsewhere in the literature this is referred to as the }\DIFaddend decision-making \DIFdelbegin \DIFdel{state: drift rate ($v$), the rate of evidence accumulation; decision bound ($a$), controlling the speed-accuracy tradeoff; starting point ($z$), the initial bias; and non-decision time ($t_0$), additive time for sensory encoding and motor response \citep{ratcliff_individual_2015, myers_practical_2022, deakin_support_2024}. }%DIFDELCMD <
+
+%DIFDELCMD < %%%
+\subsection{\DIFdel{Decision Making Over Time}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{Experimental data typically consist of many decisions performed sequentially, yielding a sequence of choices and reaction times collected over time. While standard analyses often treat these as independent, decisions are not isolated events, but are embedded in a sequence of choices}\DIFdelend \DIFaddbegin \DIFadd{strategy \citep{ashwood_mice_2022, roy_efficient_2018, roy_extracting_2021}. The DDM and its parameters are defined in Section~\ref{sec:ddm}}\DIFaddend .
+
+\DIFaddbegin \subsection{\DIFadd{Decision Making Over Time}}
+\DIFaddend The decision state is not constant; it changes over time with internal and external environments across timescales ranging from milliseconds to hours to days and beyond \DIFdelbegin \DIFdel{\citep{duffy_disentangling_2025, urai_choice_2019, cochrane_multiple_2023, shevinsky_interaction_2019}}\DIFdelend \DIFaddbegin \DIFadd{\citep{duffy_disentangling_2025, urai_choice_2019, cochrane_multiple_2023, shevinsky_interaction_2019, schumacher_neural_2023, schumacher_validation_2025}}\DIFaddend . Subjects adapt to \DIFdelbegin \DIFdel{these }\DIFdelend changing environments by adjusting their internal decision states, and these latent states in turn shape observed decision outcomes. Although standard measures of decision making often mask the temporal structure of these changes, recent approaches have begun to recover these time-varying dynamics \DIFdelbegin \DIFdel{\citep{ashwood_mice_2022, gunawan_time-evolving_2022, kucharsky_hidden_2021, maggi_tracking_2024}}\DIFdelend \DIFaddbegin \DIFadd{by inferring parameter trajectories directly from behavioral data \citep{ashwood_mice_2022, gunawan_time-evolving_2022, kucharsky_hidden_2021, maggi_tracking_2024, alister_diffusion_2026}}\DIFaddend . For example, subjects may alternate between discrete engaged stimulus-dependent states and disengaged stimulus-independent states \DIFdelbegin \DIFdel{\citep{ashwood_mice_2022, mohammadi_identifying_2025, duffy_disentangling_2025} }\DIFdelend \DIFaddbegin \DIFadd{\citep{ashwood_mice_2022, mohammadi_identifying_2025, duffy_disentangling_2025, senne_state-dependent_2025} }\DIFaddend or drift slowly between continuous states \DIFdelbegin \DIFdel{\citep{vloeberghs_bayesian_2025}}\DIFdelend \DIFaddbegin \DIFadd{\citep{vloeberghs_bayesian_2025, roy_extracting_2021, roy_efficient_2018}, or a combination of both \citep{schumacher_neural_2023, schumacher_validation_2025}}\DIFaddend . As noted by \citet{urai_structure_2025} in the context of decision making, ``there is probably no such thing as stable behavior.''
+
+Moreover, decisions are \DIFdelbegin \DIFdel{history-dependent}\DIFdelend \DIFaddbegin \DIFadd{history dependent}\DIFaddend , influenced by sequential effects including the outcomes of previous choices \citep{frund_quantifying_2014, gao_sequential_2009}. Subjects use past experience to guide future choices, often integrating history information across multiple timescales \DIFdelbegin \DIFdel{\citep{danskin_exponential_2023, nguyen_optimizing_2019, busse_detection_2011}. }\DIFdelend \DIFaddbegin \DIFadd{\citep{danskin_exponential_2023, nguyen_optimizing_2019, busse_detection_2011, miletic_explaining_2025}. This kind of history dependence can include effects of reinforcement learning, in which rewarded actions shape subsequent choices \citep{pedersen_drift_2017, fontanesi_reinforcement_2019, fengler_beyond_2022}, as well as reward-independent sequential biases \citep{frund_quantifying_2014, gao_sequential_2009}. }\DIFaddend These forms of temporal structure are prevalent across perceptual decision making in humans, monkeys, and rodents \DIFdelbegin \DIFdel{\citep{urai_choice_2019, busse_detection_2011, trevino_response_2022, braun_adaptive_2018, gupta_trial-history_2024}. Humans may also exhibit forms of variability similar to those observed in rodents}\DIFdelend \DIFaddbegin \DIFadd{\citep{urai_choice_2019, busse_detection_2011, trevino_response_2022, braun_adaptive_2018, gupta_trial-history_2024, perquin_variance_2024}. Humans and rodents may exhibit similar forms and degrees of variability}\DIFaddend , differing only in the relative variability of different decision-making parameters \citep{nguyen_different_2022, shevinsky_interaction_2019}. Together, these \DIFdelbegin \DIFdel{demonstrate dynamic }\DIFdelend \DIFaddbegin \DIFadd{findings demonstrate that temporally structured trial-to-trial variability is a ubiquitous feature of }\DIFaddend decision making across species\DIFdelbegin \DIFdel{, in which the past influences the present, producing trial-to-trial variability that is richly structured in time}\DIFdelend .
+
+\subsection{Current Estimation Methods and Their Limitations}
+\DIFdelbegin \DIFdel{Standard DDM fitting methods often implicitly assume that, in the absence of experimental manipulations, the decision-making state remains constant over time with fixed parameters , treating decision outcomes as independent and identically distributed ($iid$), a condition often violated in real data \citep{vincent_recurrent_2018, urai_structure_2025, perquin_variance_2024}. When parameters are allowed to vary (e.g., the }\DIFdelend \DIFaddbegin \DIFadd{Common DDM specifications assume independent trials with either constant parameters or independent across-trial parameter variability, as in the conventional }\DIFaddend seven-parameter DDM \DIFdelbegin \DIFdel{of \citet{ratcliff_modeling_1998}), they do so as unstructured random variability: trial order is still ignored, and the possibility that systematic trends such as learning curves or circadian rhythms are linked to observable covariates is not considered \citep{ratcliff_parameter_2013}. Moreover, across-trial variability parameters are inherently }\DIFdelend \DIFaddbegin \DIFadd{\citep{ratcliff_modeling_1998, ratcliff_parameter_2013}. Although the latter accommodates parameter variability, it does not capture how this variability is structured over time. Across-trial variability parameters can also be }\DIFaddend difficult to estimate \DIFdelbegin \DIFdel{, showing }\DIFdelend \DIFaddbegin \DIFadd{reliably, exhibiting }\DIFaddend poor recovery and weak test-retest reliability \DIFdelbegin \DIFdel{due to unidentifiability \citep{boehm_estimating_2018, lerche_model_2016, ratcliff_individual_2015, ratcliff_internal_2018, duffy_disentangling_2025, lerche_how_2017, van_ravenzwaaij_how_2009}. }\DIFdelend \DIFaddbegin \DIFadd{\citep{boehm_estimating_2018, lerche_model_2016, ratcliff_individual_2015, ratcliff_internal_2018, lerche_how_2017, van_ravenzwaaij_how_2009}. Bayesian methods fit these models and quantify uncertainty through posterior distributions, but posterior sampling can be computationally expensive for complex models or repeated fits \citep{wiecki_hddm_2013, fengler_hssm_2026}. Other approaches explicitly model systematic changes through covariates \citep{cochrane_multiple_2023, alister_diffusion_2026}, latent states \citep{gunawan_time-evolving_2022, kucharsky_hidden_2021}, or history-dependent learning \citep{miletic_explaining_2025, pedersen_drift_2017, fontanesi_reinforcement_2019}. However, these models may still leave some variability or temporal dependence unexplained.
+}\DIFaddend
+
+Current inference methods \DIFdelbegin \DIFdel{compound these issues in four ways.
+}\DIFdelend \DIFaddbegin \DIFadd{face three general limitations:
+}\DIFaddend \begin{itemize}
+    \item \DIFdelbegin \DIFdel{Point estimates do not always include corresponding uncertainties }\DIFdelend \DIFaddbegin \DIFadd{Some fitting methods provide point estimates without corresponding uncertainty estimates }\DIFaddend \citep{shinn_flexible_2020, boehm_estimating_2018}.
+    \item \DIFdelbegin \DIFdel{When uncertainties are reported, they rely on asymptotic approximations that assume $iid$ conditions often not met in practice \citep{vincent_recurrent_2018, wiecki_hddm_2013}.
+    }\DIFdelend \DIFaddbegin \DIFadd{Both asymptotic confidence intervals and Bayesian credible intervals can be misleading under model misspecification and temporal dependence, often underestimating uncertainty \citep{white_maximum_1982, shaby_open-faced_2014, newey_simple_1987}. This can occur even when some sources of variability are explicitly modeled.
+    }\DIFaddend \item \DIFdelbegin \DIFdel{Quantifying uncertainty typically requires computationally expensive methods such as Bayesian MCMC or resampling \citep{boehm_estimating_2018, vincent_recurrent_2018, wiecki_hddm_2013, fengler_hssm_2026}. }%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{The robustness of inference to unmodeled parameter variability and temporal correlations has not been addressed.
+    Under misspecification, standard errors underestimate true uncertainty, resulting in overconfident and invalid inferences \citep{boehm_estimating_2018, urai_structure_2025, hato_levy_2025, schumacher_validation_2025}}\DIFdelend \DIFaddbegin \DIFadd{Fitting complex DDMs and quantifying their uncertainties can be computationally expensive, particularly for large datasets or analyses requiring many repeated fits \citep{boehm_estimating_2018, moens_recurrent_2018, wiecki_hddm_2013, fengler_hssm_2026}}\DIFaddend .
+\end{itemize}
+
+Together, these limitations constrain \DIFdelbegin \DIFdel{hypothesis testing }\DIFdelend \DIFaddbegin \DIFadd{reliable inference about DDM parameters }\DIFaddend and the detection of meaningful temporal changes in decision\DIFaddbegin \DIFadd{-making}\DIFaddend  states, particularly \DIFdelbegin \DIFdel{in naturalistic settings where brain and behavior are in constant flux \citep{urai_structure_2025, ratcliff_parameter_2013}}\DIFdelend \DIFaddbegin \DIFadd{when some sources of variability and dependence remain unmodeled}\DIFaddend .
+
+\subsection{Proposed Solutions}
+We consider the case of decision making over time, which introduces dependence and complicates inference. For example, parameters may trend within a session as satiety or fatigue accumulates, or drift between sessions as subjects learn. To address this, we explicitly allow for time dependence and model misspecification in order to conduct valid inference. \DIFdelbegin \DIFdel{We propose modeling DDM }\DIFdelend \DIFaddbegin \DIFadd{Building on existing covariate-based DDM approaches, we model DDM }\DIFaddend parameters as functions of observed covariates (such as stimulus strength \DIFdelbegin \DIFdel{, trial number, or time of day}\DIFdelend \DIFaddbegin \DIFadd{or trial-in-session}\DIFaddend ) via link functions. This \DIFdelbegin \DIFdel{serves two purposes: it }\DIFdelend captures how external factors influence each decision and provides a principled mechanism for nonstationary behavior. Systematic parameter trends that would otherwise violate stationarity are explained by the covariate model, leaving \DIFdelbegin \DIFdel{residual }\DIFdelend variability that is plausibly stable over time. Stationarity is therefore a requirement on the joint process of covariates and outcomes, not on the \DIFdelbegin \DIFdel{raw }\DIFdelend \DIFaddbegin \DIFadd{observed }\DIFaddend decision outcomes alone. This distinction substantially broadens the scope of experiments to which the method applies.
+
+\DIFdelbegin \DIFdel{We introduce }\DIFdelend \DIFaddbegin \DIFadd{Our contribution is to formalize and evaluate }\DIFaddend a computationally efficient pseudo-maximum likelihood estimation (pseudo-MLE) method for \DIFdelbegin \DIFdel{estimating }\DIFdelend DDM parameters and covariate effects, \DIFdelbegin \DIFdel{together }\DIFdelend with analytical uncertainty estimates that remain valid under model misspecification and temporal dependence. \DIFaddbegin \DIFadd{We establish the estimator's large-sample properties, assess parameter and uncertainty recovery in realistic simulations, including a comparison with Bayesian Markov chain Monte Carlo (MCMC), and apply the method to rat decision making. This working-likelihood and sandwich-covariance framework could extend to Bayesian and other DDM inference methods, including sandwich-adjusted MCMC \citep{shaby_open-faced_2014}, with long-run score covariance accounting for dependent trials \citep{newey_simple_1987}. Our frequentist implementation provides fast inference under the stated large-sample assumptions, and a starting point for other methods to adapt.
+}
+
+\DIFaddend The paper is organized as follows. Section~\ref{sec:methods} formalizes the model, estimator, and large-sample theory. Numbered equations indicate key expressions referenced throughout, while the others provide intermediate steps that can be skipped without loss of continuity. We implemented all described methods in Python except where other packages are explicitly cited. Section~\ref{sec:simulations} validates the method through simulations, and Section~\ref{sec:applications} demonstrates applications to rat decision making. Section~\ref{sec:practical-consideration} \DIFaddbegin \DIFadd{illustrates how covariates can explain slow errors traditionally modeled through across-trial variability parameters and }\DIFaddend compares the proposed estimator with \DIFdelbegin \DIFdel{Bayesian MCMC, and }\DIFdelend \DIFaddbegin \DIFadd{a seven-parameter DDM fitted by Bayesian MCMC under realistic parameter variability and temporal dependence. }\DIFaddend Section~\ref{sec:conclusions} discusses implications, limitations, and future directions.
+
+
+
+\section{Methods}\label{sec:methods}
+
+\subsection{Notation}
+\subsubsection{Drift Diffusion Model}\DIFdelbegin %DIFDELCMD < \begin{figure}[!h]
+%DIFDELCMD <     %%%
+\DIFdelendFL \DIFaddbeginFL \label{sec:ddm}
+
+\begin{figure}[H]
+    \DIFaddendFL \centering
+    \DIFdelbeginFL \DIFdelFL{
+    }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{\includegraphics[width=0.8\textwidth]{docs/manuscript/figures/fig01-ddm.pdf}
+    }\DIFaddendFL \caption{\DIFdelbeginFL \DIFdelFL{\textit{Drift Diffusion Model.}}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{\emph{Drift Diffusion Model.}}\DIFaddendFL }
+    \DIFdelbeginFL %DIFDELCMD < \subcaption*{The drift diffusion model describes perceptual decision making as the noisy accumulation of evidence toward one of two decision bounds. In this example, the stimulus is random dot motion and its strength is modulated by \emph{coherence}, the percentage of dots moving in the direction of the correct choice.
+%DIFDELCMD <     (A) The first panel shows a random dot stimulus at 50\% rightward coherence, indicating the correct choice is to the right. The second panel shows two realizations of the drift diffusion process $Z_t$ with fixed parameters $\bm{\theta} = (a, z, t_0, v)$. The two processes evolve randomly, crossing the upper (solid red; correct rightward) and lower (opaque red; incorrect leftward) bounds at different reaction times $RT$. The correct and error $RT$ probability densities are shown above and below the panel; the correct rightward choice is more probable because $v > 0$ (proportional to rightward coherence) and $z > 0$ (rightward bias).
+%DIFDELCMD <     (B) Probability densities of the composite variable $Y$ encoding both the choice (negative for leftward, positive for rightward) and the reaction time ($RT = |Y|$) for a sequence of rightward (red) and leftward (blue) coherence trials. The proportion of correct responses for rightward trials (red) is higher than for leftward trials (blue) because $z>0$ (rightward bias).}
+%DIFDELCMD <     %%%
+\DIFdelendFL \DIFaddbeginFL \subcaption*{The drift diffusion model describes perceptual decision making as the noisy accumulation of evidence toward one of two decision bounds. In this example, the stimulus is random dot motion and its strength is modulated by \emph{coherence}, the percentage of dots moving in the direction of the correct choice.
+    (A) Shows a random dot stimulus at 50\% rightward coherence, indicating the correct choice is to the right. (B) Shows two realizations of the drift diffusion process $Z_t$ with fixed parameters $\bm{\theta} = (a, z, t_0, v)$. The two realizations evolve as stochastic processes, crossing the upper (solid red; correct rightward) and lower (translucent red; incorrect leftward) bounds at different reaction times $RT$. The correct and error $RT$ probability densities are shown above and below the panel; the correct rightward choice is more probable because $v > 0$ (proportional to rightward coherence) and $z > 0$ (rightward bias).
+    (C) Probability densities of the composite variable $Y$ encoding both the choice (negative for leftward, positive for rightward) and the reaction time ($RT = |Y|$) for a sequence of rightward (red) and leftward (blue) coherence trials. The proportion of correct responses for rightward trials (red) is higher than for leftward trials (blue) because $z>0$ (rightward bias).}
+    \DIFaddendFL \label{fig:ddm}
+\end{figure}
+
+The \DIFdelbegin \DIFdel{drift diffusion model (DDM ) }\DIFdelend \DIFaddbegin \DIFadd{DDM }\DIFaddend describes perceptual decision making in \DIFdelbegin \DIFdel{two-alternative forced-choice (}\DIFdelend 2AFC \DIFdelbegin \DIFdel{) }\DIFdelend tasks by parameterizing a latent decision process with choice and reaction time as outputs \DIFaddbegin \DIFadd{\citep{myers_practical_2022}}\DIFaddend . This process accumulates noisy sensory evidence over time until it reaches one of two decision bounds, initiating the corresponding choice. A \emph{trial} is a single instance of this process, starting with a stimulus that initiates evidence accumulation and ending with a choice and reaction time. In the present paper, the notation is kept general so that the upper and lower bounds can be mapped to any pair of alternatives (e.g., rightward vs.\ leftward, or correct vs.\ error). The standard DDM has four decision-making parameters \DIFaddbegin \DIFadd{as }\DIFaddend shown in Figure~\ref{fig:ddm}\DIFdelbegin \DIFdel{A.
+}\DIFdelend \DIFaddbegin \DIFadd{B.
+}
+
+\DIFaddend \begin{itemize}
+    \item $a > 0$ is the \emph{decision bound}: evidence is accumulated until the decision variable crosses the upper bound at $+a$ or the lower bound at $-a$, with a separation between bounds of $2a$.
+
+    \item $z \in (-1, +1)$ is the \emph{relative starting point}: the initial bias of the decision variable where $\text{sign}(z)$ indicates bias toward the upper vs.\ lower bound and $|z|$ gives the bias magnitude as a fraction of $a$.
+
+    \item $t_0 \ge 0$ is the \emph{non-decision time}: additive time in seconds capturing processing outside evidence accumulation, including sensory encoding and motor response.
+
+    \item $v\in \mathbb{R}$ is the \emph{drift rate}: the expected rate of change in the decision variable per second, where $\text{sign}(v)$ implies drift toward the upper vs.\ lower bound and $|v|$ gives the evidence strength/quality.
+
+\end{itemize}
+
+Taken together, the vector containing the four parameters $\bm{\theta}=(a, z, t_0, v)$ defines the behavior of the latent decision process for a single trial, which we refer to as the decision-making state throughout. The decision variable $Z_t$ captures evidence accumulation between the upper $+a$ and lower $-a$ decision bounds at time $t$, combining deterministic drift and stochastic diffusion:
+\begin{equation}\label{eq:Z_t}
+Z_t = az + \sum_{k=1}^{(t - t_0)/\Delta t}e_k, \quad e_k \overset{iid}{\sim} \mathcal{N}(v\Delta t, \sigma^2\Delta t), \quad \text{for } t > t_0.
+\end{equation}
+Here, $t$ is the elapsed time and $t_0$ is the non-decision time, both defined as integer multiples of the step duration $\Delta t$. Evidence accumulation begins at $Z_{t_0} = az$ after the non-decision time $t_0$ and proceeds as a random walk with deterministic drift. For simplicity, $t_0$ is treated as preceding the decision process, when in reality it combines non-decision processes before and after. Each subsequent update adds an $iid$ Gaussian step $e_k$ with mean $v\Delta t$ and variance $\sigma^2\Delta t$; each step is random but the process drifts on average toward the upper (if $v>0$) or lower (if $v<0$) bound. The duration $\Delta t$ rescales continuous drift and diffusion rates $v$ and $\sigma^2$ (fixed to $\sigma^2=1$) into discrete steps, where the summation runs over a total of $(t - t_0)/\Delta t$ steps. When $\Delta t \to 0$, this discrete random walk approaches a continuous drift (or Wiener) diffusion process.
+
+\subsubsection{Choice and Reaction Time for a Single Trial}
+A decision is made at the first time $t>t_0$ for which the decision variable $Z_t$ \eqref{eq:Z_t} reaches either decision bound\DIFdelbegin \DIFdel{, defining }\DIFdelend \DIFaddbegin \DIFadd{:
+}\begin{subequations}
+\begin{align}
+        \DIFadd{RT }&\DIFadd{= \min \{t>t_0 : |Z_t| \ge a\},\label{eq:RT}}\\
+        \DIFadd{Y }&\DIFadd{= RT \cdot \text{sign}(Z_{RT}).\label{eq:Y}
+}\end{align}
+\end{subequations}
+\DIFadd{Here, $RT$ \eqref{eq:RT} is }\DIFaddend the reaction time \DIFdelbegin \DIFdel{$RT$. The outcome }\DIFdelend \DIFaddbegin \DIFadd{and }\DIFaddend $Y$ \DIFaddbegin \DIFadd{\eqref{eq:Y} }\DIFaddend is a scalar composite variable encoding both the choice and reaction time, where $\text{sign}(Y) \in \{-1, +1\}$ is the binary choice (lower if $-1$, upper if $+1$) and $|Y| = RT > 0$ is the continuous reaction time\DIFdelbegin \DIFdel{, defined as:
+}%DIFDELCMD < \begin{subequations}
+%DIFDELCMD < %%%
+\begin{align*}
+        \DIFdel{RT }&\DIFdel{= \min \{t>t_0 : |Z_t| \ge a\},}\\
+        \DIFdel{Y }&\DIFdel{= RT \cdot \text{sign}(Z_{RT}).
+}\end{align*}%DIFAUXCMD
+%DIFDELCMD < \end{subequations}
+%DIFDELCMD < %%%
+\DIFdel{These decision outcomes are stochastic.
+With the same initial parameters, the diffusion process \eqref{eq:Z_t} evolves randomly with a distribution governed by the probability densityfunction:
+}\DIFdelend \DIFaddbegin \DIFadd{.
+}
+
+\DIFadd{The resulting choice and reaction time have probability density:
+}\DIFaddend \begin{equation}\label{eq:f}
+    \begin{aligned}
+    f(Y ; \bm{\theta}) &= \frac{\pi}{4a^2}\exp\left(\frac{4\,\text{sign}(Y)avw-v^2(|Y|-t_0)}{2}\right) \\ &\quad \times\sum_{k=1}^\infty k\exp\left(-\frac{k^2\pi^2 (|Y|-t_0)}{8a^2}\right)\sin(k\pi w).
+    \end{aligned}
+\end{equation}
+
+This analytical density was derived in \citet[Chapter~14, Equation~6.15]{feller_introduction_1968}, and later by \citet[Equation~13]{navarro_fast_2009} who provided the finite approximation of the infinite sum term that we implemented. The relative starting point $z\in(-1, +1)$ is rewritten as $w = (1-\text{sign}(Y)z)/{2} \in (0, +1)$ to match their notation. For a single trial, the probability of the choice and reaction time pair $\{\text{sign}(Y), |Y|\}$ is given by this bimodal (one mode per choice; Figure~\ref{fig:ddm}\DIFdelbegin \DIFdel{B}\DIFdelend \DIFaddbegin \DIFadd{C}\DIFaddend ) density function, defined for all $|Y|>t_0$.
+
+\subsubsection{Choice and Reaction Time as Functions of Covariates}\label{sec:covariates}
+The DDM parameters $\bm{\theta} = (a, z, t_0, v)$ and consequent decision outcome $Y$ may be functions of covariates $\bm{X} \in \mathbb{R}^p$, such as stimulus properties or experimental conditions (e.g., stimulus strength or reward size):
+\begin{equation}
+    \bm{X} \xrightarrow{g(\bm{X},\,\bm{\beta})} \bm{\theta}
+    \xrightarrow{f(\,\cdot\,;\,\bm{\theta})} Y.
+\end{equation}
+The link functions $g$ map covariates to each DDM parameter separately:
+\begin{equation}\label{eq:g}
+    \bm{\theta} = g(\bm{X}, \bm{\beta}) = \bigl(g_a(\bm{X}, \bm{\beta}_a),\; g_z(\bm{X}, \bm{\beta}_z),\; g_{t_0}(\bm{X}, \bm{\beta}_{t_0}),\; g_v(\bm{X}, \bm{\beta}_v)\bigr).
+\end{equation}
+Throughout, $\bm{\theta}$ refers to \emph{parameters} and $\bm{\beta}$ to \emph{coefficients} to differentiate DDM parameters from covariate effects. For example, take the drift rate to be a linear function $v = g_v(\bm{X}, \bm{\beta}_v) = \bm{\beta}_v^\top \bm{X}$: if $\bm{X}$ is a scalar $X=1$, this gives a constant $v = \beta_{v,0}$; if $\bm{X}$ is a vector $\bm{X} = (1, \mathrm{coherence})$, then \DIFdelbegin \DIFdel{$v = \beta_{v,0} + \beta_{v,1} \cdot \mathrm{coherence}$}\DIFdelend \DIFaddbegin \DIFadd{$v = \beta_{v,0} + \beta_{v,1}\mathrm{coherence}$}\DIFaddend , so the drift rate scales with stimulus strength (Figure~\ref{fig:ddm}\DIFdelbegin \DIFdel{A}\DIFdelend \DIFaddbegin \DIFadd{B}\DIFaddend ). The same can apply to $a$, $z$, and $t_0$, where the corresponding link functions are similarly defined. Since $a > 0$, $z \in (-1, +1)$, and $t_0 \geq 0$, \DIFdelbegin \DIFdel{appropriate }\DIFdelend \DIFaddbegin \DIFadd{nonlinear }\DIFaddend link functions (e.g., exponential for $a$ and $t_0$, sigmoid for $z$) \DIFaddbegin \DIFadd{could }\DIFaddend map the unbounded linear combination $\bm{\beta}_\theta^\top \bm{X}$ into the valid range of each parameter.
+
+\subsubsection{Choices and Reaction Times for a Sequence of Trials}
+Let $\bm{Y} = (Y_1, \dots, Y_n) \in \mathbb{R}^n$ denote the sequence of decision outcomes for $n$ trials and $\bm{X} = (\bm{X}_1, \dots, \bm{X}_n) \in \mathbb{R}^{n\times p}$ the covariate matrix, with row $\bm{X}_i$ containing the covariates for trial $i = 1, \dots, n$. Applying the covariate model \eqref{eq:g} trialwise, the joint density of the sequence can be written as:
+\begin{equation}\label{eq:f_joint}
+    f(\bm{Y};\, \bm{X}, \bm{\beta}) = f\bigl(Y_1, \dots, Y_n;\,
+    \bm{\theta}_1 = g(\bm{X}_1, \bm\beta), \dots, \bm{\theta}_n = g(\bm{X}_n, \bm\beta)\bigr).
+\end{equation}
+This provides the complete probability specification of $\bm{Y}$ and is built
+from the trialwise marginal densities $f(Y_i; \bm{\theta}_i)$ defined in
+\eqref{eq:f}. The specific factorization depends on whether the marginal
+densities are treated as independent and/or identically distributed:
+\begin{subequations}
+\begin{align}
+    f^*(\bm{Y};\, \bm{X}, \bm{\beta}) &=
+        \prod_{i=1}^n f\!\left(Y_i;\, \bm{\theta}_i = g(\bm{X}_i,
+        \bm{\beta})\right), \label{eq:f_ind} \\
+    f_0(\bm{Y};\, \bm{X}, \bm{\beta}) &=
+        f\!\left(Y_1;\, \bm{\theta}_1 = g(\bm{X}_1, \bm{\beta})\right)
+        \prod_{i=2}^n f\!\left(Y_i \mid Y_{i-1}, \dots, Y_1;\,
+        \bm{\theta}_i = g(\bm{X}_i, \bm{\beta})\right). \label{eq:f_dep}
+\end{align}
+\end{subequations}
+Equation \eqref{eq:f_ind} defines the \emph{independent} case (superscript $*$), in which, conditional on covariates $\bm{X}$ and coefficients $\bm{\beta}$, the joint density is the product of trialwise marginal densities. Equation \eqref{eq:f_dep} defines the \emph{dependent} case (subscript $0$), in which the joint density factorizes into conditional densities that can depend on the full history of past outcomes. In both cases, non-constant covariates can induce trial-to-trial parameter variability $\bm{\theta}_i = g(\bm{X}_i, \bm{\beta})$ and hence non-identically distributed outcomes. When covariates contribute only a constant intercept $X_i = 1$ for all $i$, the parameters are fixed $\bm{\theta}_i = \bm{\theta}$ and the marginal densities are identical. Then \eqref{eq:f_ind} reduces to the usual $iid$ product of identical marginals, while \eqref{eq:f_dep} retains dependence through conditioning on past outcomes.
+
+\subsubsection{Misspecification of the Joint Density Function}\label{sec:misspecification}
+As discussed, decisions are rarely isolated events; they are richly structured in time with changing internal and external states and influenced by the outcomes of previous decisions. Because of this, it is most realistic to view sequences of trials as neither identically distributed nor independent with joint density function \eqref{eq:f_dep}. Going forward, we take \DIFdelbegin \DIFdel{\eqref{eq:f_dep} }\DIFdelend \DIFaddbegin \DIFadd{this }\DIFaddend to be the true data-generating density. However, specifying the full data-generating density is often infeasible, as it requires correctly specifying each function that maps measured covariates to DDM parameters, and the complex history effects that induce serial dependence between sequential choices and reaction times.
+
+Instead, for pragmatic reasons, we take the \emph{independent} density \eqref{eq:f_ind} (superscript $*$) as a working approximation of the true density \eqref{eq:f_dep} (subscript $0$), accepting the misspecification $f^* \neq f_0$. By treating trials as independent when they may not be, the working joint density simplifies to the product of \DIFdelbegin \DIFdel{unconditional rather than conditional marginal densities}\DIFdelend \DIFaddbegin \DIFadd{trialwise densities conditional only on covariates, rather than on past outcomes}\DIFaddend . Under this simplification, misspecification can arise from (i) unmodeled DDM parameter variability, (ii) modeled parameter variability with the incorrect functional form (e.g., linear when the true relationship is nonlinear), or (iii) unmodeled serial dependence between trials.
+
+This mismatch between the true and working densities influences estimation and inference, such that the targets of inference are not necessarily the ``true'' coefficients $\bm{\beta}_0$ and associated trialwise DDM parameter sequence $(\bm{\theta}_{0,1}, \dots, \bm{\theta}_{0,n})$ of the complex joint density, but rather the ``pseudo-true'' coefficients $\bm{\beta}^*$ and parameters $(\bm{\theta}^*_1, \dots, \bm{\theta}^*_n)$ under the independent working density approximation. This best approximation has an intuitive interpretation, in that the ``pseudo-true'' coefficients are those that minimize the divergence between joint densities $f^*$ \DIFaddbegin \DIFadd{\eqref{eq:f_ind} }\DIFaddend and $f_0$ \DIFaddbegin \DIFadd{\eqref{eq:f_dep}}\DIFaddend . Acknowledging that these densities will differ in practice, we formalize the pseudo- (or quasi-) maximum likelihood estimator and explicitly show conditions under which it is consistent and asymptotically normal with a covariance matrix that accounts for \DIFaddbegin \DIFadd{this }\DIFaddend joint-density misspecification. This provides a principled way to quantify estimation uncertainties (e.g., standard errors and confidence intervals) of the ``pseudo-true'' coefficients \DIFdelbegin \DIFdel{under the explicitly general assumptions }\DIFdelend \DIFaddbegin \DIFadd{in the presence }\DIFaddend of unmodeled parameter variability, incorrect functional forms, and/or dependence between trials\DIFaddbegin \DIFadd{, under the assumptions stated below}\DIFaddend .
+
+\subsection{Definitions and Estimation}
+\subsubsection{(Pseudo-) Log-Likelihood Function}
+The working joint density $f^*(\bm{Y}; \bm{X}, \bm\beta)$ \eqref{eq:f_ind} is a function of the decision outcomes $\bm{Y}$ given fixed covariates $\bm{X}$ and coefficients $\bm\beta$. Evaluated at the observed outcomes and re-interpreted as a function of $\bm\beta$ (with $\bm{X}$ and $\bm{Y}$ held fixed), this same product of trialwise densities defines the working likelihood, or ``pseudo-likelihood'' under misspecification. \DIFdelbegin \DIFdel{Taking logs yields the log-likelihood and thus the sum rather than product of trialwise densities. }\DIFdelend The expected log-likelihood and its sample average analog (denoted by $\hat{\phantom{x}}$) are defined as:
+\begin{subequations}
+\begin{align}
+    \ell^* (\bm{\beta}) &= \underset{Y_i, X_i}{\mathbb{E}}[\log f^*(Y_i; \bm\theta_i = g(\bm{X}_i, \bm{\beta}))],\label{eq:ell}\\
+    \hat\ell^* (\bm{\beta}) &= \frac{1}{n}\sum_{i=1}^n \log f^*(Y_i ; \bm{\theta}_i = g(\bm{X}_i, \bm{\beta})).\label{eq:ell_}
+\end{align}
+\end{subequations}
+
+The population expectation \eqref{eq:ell} is over the joint distribution of $(\bm{X}_i, Y_i)$; the sample analog \eqref{eq:ell_} conditions on the observed $\bm{X}$ as fixed (non-random).
+
+\subsubsection{(Pseudo-) Maximum Likelihood Estimator}
+The ``pseudo-true'' vector $\bm\beta^*$ contains the coefficients most compatible with the decision outcomes under the possibly misspecified working log-likelihood; equivalently, those that maximize the expected log-likelihood \eqref{eq:ell}. Similarly, the sample analog $\hat{\bm\beta}^*$ are the coefficients that maximize the sample log-likelihood \eqref{eq:ell_}, i.e., the pseudo-maximum likelihood estimator (MLE):
+\begin{subequations}
+\begin{align}
+   \bm{\beta}^* &= \underset{\bm{\beta}}{\text{argmax}}\;\ell^* (\bm{\beta}),\label{eq:beta}\\
+    \hat{\bm{\beta}}^* &= \underset{\bm{\beta}}{\text{argmax}}\;\hat\ell^* (\bm{\beta}).\label{eq:beta_}
+\end{align}
+\end{subequations}
+
+\DIFdelbegin \DIFdel{Note that neither the $\log$ transformation nor the $1/n$ normalization affect the maximizer of \eqref{eq:ell_}, but both improve the numerical stability of methods that solve for it. }\DIFdelend In this paper, we use the \emph{Newton conjugate gradient trust-region algorithm} to iteratively update the estimate of $\hat{\bm\beta}^*$ \DIFdelbegin \DIFdel{until convergence, when the gradient norm goes below a $10^{-5}$ tolerance }\DIFdelend \DIFaddbegin \DIFadd{with a gradient-norm tolerance of $10^{-4}$ for the negative total log-likelihood}\DIFaddend . This algorithm moves \DIFdelbegin \DIFdel{in the direction of steepest ascent }\DIFdelend toward the maximum of \eqref{eq:ell_} \DIFdelbegin \DIFdel{(or equivalently, steepest descent of $-\hat\ell^*$ toward its minimum) }\DIFdelend using a local quadratic approximation \citep{steihaug_conjugate_1983}, as implemented in \emph{SciPy} \citep{virtanen_scipy_2020}. This requires first- and second-order derivatives (gradients and Hessians) which are intractable to derive analytically and inefficient to compute numerically with finite differences. Instead, we use automatic differentiation as implemented in \emph{Autograd} \citep{maclaurin_autograd_2015}, which propagates derivatives through a computation graph via the chain rule, providing accurate gradients and Hessians that make the \DIFdelbegin \DIFdel{log-likelihood }\DIFdelend \DIFaddbegin \DIFadd{log likelihood }\DIFaddend efficient to optimize.
+
+Numerical issues in estimation can also arise from outliers because extremely fast or slow reaction times have close to zero probability under the DDM density \eqref{eq:f}, so their log-density terms are close to $-\infty$, destabilizing optimization of the log-likelihood function. A standard remedy is a mixture model that assumes each trial is generated either by the DDM process with probability $1-\epsilon$ or by an outlier process with probability $\epsilon$ \DIFdelbegin \DIFdel{, where the outlier density $f_\text{outlier}$ is taken to be uniform over the interval }\DIFdelend \DIFaddbegin \DIFadd{\citep{ratcliff_estimating_2002}. For outliers, reaction time is uniform over }\DIFaddend $(\min|\bm{Y}|, \max|\bm{Y}|)$ \DIFdelbegin \DIFdel{\citep{ratcliff_estimating_2002}}\DIFdelend \DIFaddbegin \DIFadd{and each choice has probability $1/2$, giving signed-outcome density $f_\text{outlier} = 1/[2(\max|\bm{Y}|-\min|\bm{Y}|)]$ on the two signed reaction-time intervals}\DIFaddend . This mixture assigns outliers nonzero probability, preventing extreme log-likelihood penalties and reducing their leverage on the MLE.
+
+\subsection{Estimator Properties}\label{sec:properties}
+\subsubsection{Assumptions}\label{sec:assumptions}
+So far, we have argued that the joint process $(\bm{X}_i, Y_i)$ governed by $f_0$ from \eqref{eq:f_dep} is plausibly neither independent nor identically distributed. However, this level of generality is too broad for large-sample theory, because laws of large numbers and central limit theorems require some form of distributional constancy and restriction on serial dependence. Following \citet{hansen_probability_2022,hansen_econometrics_2022}, we adopt the intermediate assumptions of \emph{strict stationarity} and \emph{strong mixing}.
+
+\emph{Strict stationarity} generalizes \DIFdelbegin \DIFdel{the }\DIFdelend ``identically distributed\DIFdelbegin \DIFdel{'' part of $iid$.}\DIFdelend \DIFaddbegin \DIFadd{.'' }\DIFaddend A process is strictly stationary if the joint density of any subset of $k$ trials $f_0\bigl((\bm{X}_i, Y_i), \dots, (\bm{X}_{i+k}, Y_{i+k})\bigr)$ is invariant to the trial index $i$ \citep[Definition~14.2]{hansen_econometrics_2022}. \emph{Strong mixing} ($\alpha$-mixing) generalizes \DIFdelbegin \DIFdel{the ``independence'' part of $iid$.}\DIFdelend \DIFaddbegin \DIFadd{``independence.'' }\DIFaddend It requires that dependence between events separated by a lag $m$ must vanish asymptotically as $m\to\infty$, such that the mixing coefficients which measure this dependence $\alpha(m)\to0$ \citep[Section~14.12]{hansen_econometrics_2022}. Mixing also implies the weaker condition of \emph{ergodicity} \citep[Theorem~14.14]{hansen_econometrics_2022}, and the ergodic theorem ensures consistent estimation as a generalization of the weak law of large numbers \citep[Theorem~14.9]{hansen_econometrics_2022}. Additionally, under strong mixing with sufficiently fast decay and the required moment conditions, the central limit theorem for correlated observations ensures asymptotic normality of the pseudo-MLE \citep[Theorem~14.15]{hansen_econometrics_2022}.
+
+In context, these stability properties are assumptions on the \emph{joint} process $(\bm{X}_i, Y_i)$, not on $Y_i$ alone. This distinction is important. The decision outcomes $Y_i$, and the trialwise parameters $\bm{\theta}_i = g(\bm{X}_i, \bm{\beta})$, may be nonstationary, exhibiting trends or drifts across trials. Such nonstationarity does not break the theory, provided it is explicitly modeled by the covariates $\bm{X}_i$. For example, if the drift rate $v_i$ trends over time, including the trial number as a covariate (e.g.,\ $\bm{X}_i = (1, i)$) allows $g(\bm{X}_i, \bm{\beta})$ to model this trend, rendering the joint process $(\bm{X}_i, Y_i)$ stationary even if $Y_i$ alone is not. Stationarity and mixing therefore apply to the unexplained variability in $Y_i$ after conditioning on $\bm{X}_i$, not to the marginal behavior of $Y_i$ alone. Both properties are preserved under the transformation $\bm{\theta}_i = g(\bm{X}_i, \bm{\beta})$ \citep[Theorems~14.2,14.12]{hansen_econometrics_2022}, ensuring the sequence of DDM parameters is also stationary, mixing, and ergodic.
+
+\subsubsection{Consistency}
+The pseudo-MLE $\hat{\bm{\beta}}^*$ \eqref{eq:beta_} is the maximizer of the sample log-likelihood \eqref{eq:ell_}, which is itself a sample average version of the expected log-likelihood \eqref{eq:ell}. Assuming that the underlying process $(\bm{X}_i, Y_i)$ is stationary and ergodic (as established above), the log-likelihood contributions $\log f^*(Y_i; \bm\theta_i)$ are also ergodic transformations \citep[Theorem~14.5]{hansen_econometrics_2022}. Consequently, the ergodic theorem applies \citep[Theorem~14.9]{hansen_econometrics_2022}, ensuring that the sample log-likelihood converges to the expected log-likelihood:
+\begin{equation}
+    \hat{\ell}^*(\bm\beta)  \underset{p}{\to} \ell^*(\bm\beta) \;\text{as}\;n\to\infty.
+\end{equation}
+
+Provided that the ``pseudo-true'' maximizer $\bm\beta^*$ \eqref{eq:beta} is unique (identifiable), such that $\ell^*(\bm\beta) < \ell^*(\bm\beta^*)$ for all $\bm\beta\ne\bm\beta^*$, the estimator converges to the pseudo-true parameter vector \citep[Theorem~10.8]{hansen_probability_2022}:
+\begin{equation}\label{eq:consistent}
+    \hat{\bm{\beta}}^* \underset{p}{\to} \bm{\beta}^*\;\text{as}\;n\to\infty.
+\end{equation}
+
+\subsubsection{Asymptotic Normality}
+The \DIFdelbegin \DIFdel{stability }\DIFdelend \DIFaddbegin \DIFadd{asymptotic covariance }\DIFaddend of the pseudo-MLE \DIFdelbegin \DIFdel{is determined by the local curvature of the log-likelihood function at its maximum, where a sharp peak (high curvature) indicates high precision and low variance, while a flat peak (low curvature) indicates greater uncertainty}\DIFdelend \DIFaddbegin \DIFadd{depends on both likelihood curvature and the long-run covariance of the scores}\DIFaddend . To formalize its limiting variance, we adapt the central limit theorem for the conventional MLE \citep[Theorem~10.9]{hansen_probability_2022} by replacing independent observations with \emph{strict stationarity} and \emph{strong mixing}, and allowing for misspecification of the joint density. Since consistency \eqref{eq:consistent} ensures that $\hat{\bm\beta}^*$ is close to $\bm\beta^*$ for large $n$, we can apply a Taylor approximation of the sample first-order condition $\frac{\partial}{\partial\bm\beta} \hat\ell^*(\hat{\bm\beta}^*) = 0$ around $\bm\beta^*$, yielding the large-sample approximation:
+\begin{equation}\label{eq:taylor}
+    \sqrt{n}(\hat{\bm\beta}^* - \bm\beta^*) \approx \left[-\frac{\partial^2}{\partial\bm\beta\partial\bm\beta^\prime} \hat{\ell}^*(\bm\beta^*) \right]^{-1} \left[ \sqrt{n} \frac{\partial}{\partial\bm\beta} \hat{\ell}^*(\bm\beta^*) \right].
+\end{equation}
+
+In this expansion, the gradient and Hessian are evaluated at the fixed pseudo-true parameter $\bm\beta^*$, not the random estimator $\hat{\bm\beta}^*$, allowing us to apply standard limit theorems to these terms.
+
+The first term in \eqref{eq:taylor} involves the sample Hessian evaluated at $\bm\beta^*$. By the ergodic theorem \citep[Theorem~14.9]{hansen_econometrics_2022}, it converges to the \emph{expected Hessian} $\mathcal{H}_{\bm\beta}$, defined as the negative expected second derivative:
+\begin{equation}
+    -\frac{\partial^2}{\partial\bm\beta\partial\bm\beta^\prime} \hat{\ell}^*(\bm\beta^*) \underset{p}{\to} \mathcal{H}_{\bm\beta} = -\mathbb{E}\left[\frac{\partial^2}{\partial\bm\beta\partial\bm\beta^{\prime}} \log f^*(Y_i; \bm\theta^*_i = g(\bm{X}_i, \bm\beta^*))\right].
+\end{equation}
+
+The second term in \eqref{eq:taylor} is the normalized sum of efficient scores. The \emph{efficient score} $S_i$ is the gradient of the log-likelihood for a single trial, evaluated at $\bm\beta^*$:
+\begin{equation}
+    S_i = \frac{\partial}{\partial\bm\beta} \log f^*(Y_i; \bm\theta^*_i = g(\bm{X}_i, \bm\beta^*)).
+\end{equation}
+
+Under \emph{strict stationarity} and \emph{strong mixing}, the score sequence preserves these properties \citep[Theorems~14.2 and 14.12]{hansen_econometrics_2022}, and because $\bm\beta^*$ is a maximizer, $\mathbb{E}[S_i]=0$. The \emph{Fisher Information Matrix} $\mathscr{I}_{\bm\beta}$ is the variance of these scores. While the standard form \DIFdelbegin \DIFdel{below }\DIFdelend (without $\tilde{\phantom{x}}$) suffices under independence, serial correlation requires the long-run variance (with $\tilde{\phantom{x}}$), which sums the autocovariances at all lags $k$:
+\begin{equation}
+    \mathscr{I}_{\bm\beta} = \mathbb{E}[S_i S_i^\prime], \quad\tilde{\mathscr{I}}_{\bm\beta} = \sum_{k=-\infty}^{\infty} \mathbb{E}[S_i S_{i+k}^\prime].
+\end{equation}
+
+Applying a central limit theorem for correlated observations \citep[Theorem~14.15]{hansen_econometrics_2022}, the second term converges to a normal distribution determined by this long-run variance:
+\begin{equation}
+    \sqrt{n} \frac{\partial}{\partial\bm\beta} \hat{\ell}^*(\bm\beta^*) = \frac{1}{\sqrt{n}} \sum_{i=1}^n S_i \underset{d}{\to} \mathcal{N}(0, \tilde{\mathscr{I}}_{\bm\beta}).
+\end{equation}
+
+Finally, combining these limits in \eqref{eq:taylor} yields the asymptotic distribution. For correctly specified models, the information matrix equality ($\tilde{\mathscr{I}}_{\bm\beta} = \mathcal{H}_{\bm\beta}$) simplifies its covariance. However, under misspecification, this equality does not hold, resulting in a ``sandwich'' form covariance $V$ \citep[Theorem~10.16]{hansen_probability_2022}:
+\begin{equation}
+    \sqrt{n}(\hat{\bm\beta}^* - \bm\beta^*) \underset{d}{\to}  \mathcal{H}_{\bm\beta}^{-1}\;\mathcal{N} \left(0, \DIFdelbegin \DIFdel{\mathscr{I}}\DIFdelend \DIFaddbegin \tilde{\mathscr{I}}\DIFaddend _{\bm\beta}\right) = \mathcal{N}\left(0, V=\mathcal{H}_{\bm\beta}^{-1} \DIFdelbegin \DIFdel{\mathscr{I}}\DIFdelend \DIFaddbegin \tilde{\mathscr{I}}\DIFaddend _{\bm\beta} \mathcal{H}_{\bm\beta}^{-1}\right).
+\end{equation}
+
+This result accommodates both misspecification\DIFdelbegin \DIFdel{(}\DIFdelend \DIFaddbegin \DIFadd{, }\DIFaddend via the failure of the information equality\DIFdelbegin \DIFdel{) }\DIFdelend \DIFaddbegin \DIFadd{, }\DIFaddend and serial dependence\DIFdelbegin \DIFdel{(via the off-diagonal autocovariance terms in $\mathscr{I}_{\bm\beta}$)}\DIFdelend \DIFaddbegin \DIFadd{, via the nonzero-lag autocovariances in $\tilde{\mathscr{I}}_{\bm\beta}$}\DIFaddend .
+
+\subsubsection{Covariance Estimation}\label{sec:covariance-estimation}
+In practice, the asymptotic covariance is estimated by replacing population moments with their sample counterparts evaluated at the pseudo-MLE $\hat{\bm\beta}^*$. We define the sample Hessian matrix $\widehat{\mathcal{H}}_{\bm\beta}$, and the sample Fisher Information matrices (short-run $\widehat{\mathscr{I}}_{\bm\beta}$ and long-run $\widehat{\tilde{\mathscr{I}}}_{\bm\beta}$):
+\begin{equation}\DIFaddbegin \label{eq:sample_info}
+    \DIFaddend \widehat{\mathcal{H}}_{\bm\beta} = -\frac{1}{n} \sum_{i=1}^n \frac{\partial^2}{\partial\bm\beta\partial\bm\beta^\prime} \log f^*(Y_i), \quad
+    \widehat{\mathscr{I}}_{\bm\beta} = \frac{1}{n} \sum_{i=1}^n \hat{S}_i \hat{S}_i^\prime, \quad
+    \widehat{\tilde{\mathscr{I}}}_{\bm\beta} = \frac{1}{n} \sum_{i,j=1}^n w_{|i-j|} \hat{S}_i \hat{S}_j^\prime.
+\end{equation}
+
+Here, $\hat{S}_i$ are the efficient scores evaluated at $\hat{\bm\beta}^*$, and $w_{|i-j|}$ are kernel weights (e.g., Bartlett) that taper autocovariances as the lag $|i-j|$ increases to ensure positive semi-definiteness \citep{newey_simple_1987}.
+
+We consider four estimators of the covariance matrix, ordered from most to least robust:
+\begin{subequations}
+\begin{align}
+    \widehat V_\text{AR} &= \widehat{\mathcal{H}}_{\bm\beta}^{-1} \widehat{\tilde{\mathscr{I}}}_{\bm\beta} \widehat{\mathcal{H}}_{\bm\beta}^{-1}, \label{eq:V_ar} \\
+    \widehat V_\text{MR} &= \widehat{\mathcal{H}}_{\bm\beta}^{-1}\widehat{\mathscr{I}}_{\bm\beta}\widehat{\mathcal{H}}_{\bm\beta}^{-1}, \label{eq:V_mr} \\
+    \widehat V\DIFdelbegin \DIFdel{_\text{SH} }\DIFdelend \DIFaddbegin \DIFadd{_\text{OP} }\DIFaddend &= \DIFdelbegin %DIFDELCMD < \widehat{\mathcal{H}}%%%
+\DIFdelend \DIFaddbegin \widehat{\mathscr{I}}\DIFaddend _{\bm\beta}^{-1}, \DIFdelbegin %DIFDELCMD < \label{eq:V_sh} %%%
+\DIFdelend \DIFaddbegin \label{eq:V_op} \DIFaddend \\
+    \widehat V\DIFdelbegin \DIFdel{_\text{OP} }\DIFdelend \DIFaddbegin \DIFadd{_\text{SH} }\DIFaddend &= \DIFdelbegin %DIFDELCMD < \widehat{\mathscr{I}}%%%
+\DIFdelend \DIFaddbegin \widehat{\mathcal{H}}\DIFaddend _{\bm\beta}^{-1}. \DIFdelbegin %DIFDELCMD < \label{eq:V_op}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \label{eq:V_sh}
+\DIFaddend \end{align}
+\end{subequations}
+
+The \emph{Autocorrelation Robust (AR)} estimator \eqref{eq:V_ar} is the most general form, consistent under both misspecification and serial dependence \citep{newey_simple_1987}. The \emph{Misspecification Robust (MR)} estimator \eqref{eq:V_mr}, or ``sandwich'' estimator, allows for misspecification ($\mathcal{H}_{\bm\beta} \neq \mathscr{I}_{\bm\beta}$) but assumes independence ($\tilde{\mathscr{I}}_{\bm\beta} \approx \mathscr{I}_{\bm\beta}$) \citep{white_maximum_1982}. The \DIFdelbegin \DIFdel{\emph{Sample Hessian (SH)} \eqref{eq:V_sh} and }\DIFdelend \emph{Outer Product (OP)} \eqref{eq:V_op} \DIFaddbegin \DIFadd{and \emph{Sample Hessian (SH)} \eqref{eq:V_sh} }\DIFaddend estimators rely on the information matrix equality ($\mathcal{H}_{\bm\beta} = \mathscr{I}_{\bm\beta} = \tilde{\mathscr{I}}_{\bm\beta}$), which holds only when the model is correctly specified and the observations are independent \citep[Theorem~10.5]{hansen_probability_2022}. Standard errors for $\hat{\bm\beta}^*$ are constructed by taking the square roots of the diagonal elements of $\frac{1}{n}\widehat{V}$.
+
+
+
+
+
+\section{Validation by Simulation}\label{sec:simulations}
+\DIFdelbegin \subsection{\DIFdel{Simulation Settings}}%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+%DIFDELCMD < \label{sec:simulation-settings}
+%DIFDELCMD < %%%
+\DIFdelend The finite-sample performance of the pseudo-MLE $\hat{\bm\beta}^*$ \eqref{eq:beta_}, equivalently $\hat{\bm\theta}^*$ without covariates, and the covariance estimators $\widehat{V}_\text{AR}$--\DIFdelbegin \DIFdel{$\widehat{V}_\text{OP}$ }\DIFdelend \DIFaddbegin \DIFadd{$\widehat{V}_\text{SH}$ }\DIFaddend \eqref{eq:V_ar}--\DIFdelbegin \DIFdel{\eqref{eq:V_op} }\DIFdelend \DIFaddbegin \DIFadd{\eqref{eq:V_sh} }\DIFaddend was assessed via Monte Carlo simulations\DIFdelbegin \DIFdel{across three settings. In each setting, }\DIFdelend \DIFaddbegin \DIFadd{. The simulation conditions vary along two dimensions: specification ($f_0 = f^*$ or $f_0 \neq f^*$) and parameter structure (fixed or varying across trials), which together determine whether the information matrix equality $\mathcal{H}_{\bm\beta} = \mathscr{I}_{\bm\beta}$ holds and which covariance estimators are consistent (Section~\ref{sec:covariance-estimation}). The first simulation condition is a stationary, correctly specified baseline. The second is correctly specified, and additionally demonstrates modeling of nonstationarity through covariates. The third tests robustness to unmodeled parameter variability and temporal dependence.
+}
+
+\DIFadd{In each case, we simulated }\DIFaddend $b =$ 900 independent replications of a sequence of choice and reaction times $\bm{Y} = (Y_1, \dots, Y_n)$ of length $n =$ 1000 \DIFdelbegin \DIFdel{were simulated }\DIFdelend under the true density ($f_0$; \ref{eq:f_dep}) and fit under the working density ($f^*$; \ref{eq:f_ind}). \DIFdelbegin \DIFdel{Settings vary along two dimensions: specification ($f_0 = f^*$ or $f_0 \neq f^*$)and parameter structure (fixed or varying across trials) }\DIFdelend \DIFaddbegin \DIFadd{Parameter centers for all simulations were taken from \citet{matzke_psychological_2009} (Table~3, means), rescaled to the present implementation: $\bar{a} = 0.625$}\DIFaddend , \DIFdelbegin \DIFdel{which together determine whether the information matrix equality $\mathcal{H}_{\bm\beta} = \mathscr{I}_{\bm\beta}$ holds and which covariance estimators are consistent (Section~\ref{sec:covariance-estimation}) }\DIFdelend \DIFaddbegin \DIFadd{$\bar{t}_0 = 0.435$, $\overline{|v|} = 2.23$, $\bar{z} = 0.008$. In all three settings, stimulus directions are independently randomized with equal probabilities and determine the drift sign. Fits for all settings used the model's default initialization, with all four DDM parameters freely estimated.
+}
+
+\DIFadd{First, we compare the distribution of the $b=900$ point estimates of each parameter to the ground truth parameter value. Second, we compare the distribution of the $b=900$ analytic standard error estimates to the empirical standard deviation of the point estimates.  If a distribution is centered on the ground truth, the estimate is unbiased. We quantify the relative bias (in percent) of point and standard error estimates across $b=900$ replications as:
+}\begin{equation}
+    \DIFadd{\text{relative bias}(\hat{\bm\theta}) = \frac{100}{b} \sum_{j=1}^b \frac{\hat{\bm\theta}_j - \bm\theta^*}{\bm\theta^*}, \quad
+    \text{relative bias}(\widehat{\text{se}}(\hat{\bm\theta})) = \frac{100}{b} \sum_{j=1}^b \frac{\widehat{\text{se}}(\hat{\bm\theta})_j - \text{se}(\hat{\bm\theta})}{\text{se}(\hat{\bm\theta})}. \label{eq:rb}
+}\end{equation}
+\DIFadd{Here, $\hat{\bm\theta}_j$ is the point estimate for the $j$-th replication, $\widehat{\text{se}}(\hat{\bm\theta})_j$ is its estimated standard error, and $\text{se}(\hat{\bm\theta})$ is the empirical standard deviation of the $b$ point estimates. The ground truth target $\bm\theta^*$ is the true parameter under correct specification, or the pseudo-true parameter (asymptotic value of the estimate as $n \to \infty$) under misspecification}\DIFaddend .
+
+\DIFdelbegin %DIFDELCMD < \begin{itemize}
+%DIFDELCMD <
+
+%DIFDELCMD <     \item %%%
+\DIFdel{\emph{Correct specification, constant parameters} ($f_0 = f^*$): a baseline correctly specifiedsetting with parameters }\DIFdelend \DIFaddbegin \subsection{\DIFadd{Simulation Results}}
+\subsubsection{\DIFadd{Correct specification, constant parameters ($f_0 = f^*$)}}
+\DIFadd{The first simulation is correctly specified, with parameters $a,t_0,|v|,z$ }\DIFaddend fixed across trials\DIFdelbegin \DIFdel{($\bm{\theta}_i = \bm{\theta}^*$, no covariates)}\DIFdelend . Decision outcomes are $iid$, the information matrix equality holds, and all four covariance estimators are expected to be consistent. \DIFaddbegin \DIFadd{Our results (Figure~\ref{fig:sim_constant}) show that point estimates are approximately unbiased (relative point biases within $\pm 3.3\%$). All four covariance estimators yield approximately unbiased analytic standard error estimates, with relative standard error bias below $7\%$ across parameters and estimators. Their agreement is consistent with the information matrix equality in this setting and establishes a baseline for assessing inference under parameter change and temporal dependence.
+}\DIFaddend
+
+\DIFdelbegin %DIFDELCMD < \item %%%
+\DIFdel{\emph{Correct specification, trending drift rate} ($f_0 = f^*$) : a }\DIFdelend \DIFaddbegin \begin{SCfigure}[][!h]
+    \centering
+    \DIFadd{\includegraphics[width=0.4\textwidth]{docs/manuscript/figures/fig02-sim.pdf}
+    }\caption{\DIFadd{\emph{Correct specification, constant parameters.}
+    (A) \emph{Diagonals} show sampling distributions of $b=$ 900 point estimates ($\hat{\bm\theta}$; black density curves) around the true parameters ($\bm\theta$; blue vertical lines). Red horizontal bars span $\pm$ one standard deviation around each mean after trimming. \emph{Off-diagonals} show bivariate sampling distributions (black contours) and red dashed regression lines. For display, panel (A) omits estimates beyond three empirical standard deviations from each parameter mean. The schematic below each column indicates how the parameter varies over the $n=$ 1000 trials. Here, $a,t_0,|v|,z$ are constant, and the drift sign follows stimulus direction.
+    (B) \emph{Diagonals} show sampling distributions of the $b=$ 900 analytic standard error estimates (i.e., square roots of the diagonal covariance elements; black=$\widehat{V}_\text{AR}$, dark gray = $\widehat{V}_\text{MR}$, gray = $\widehat{V}_\text{OP}$, light gray = $\widehat{V}_\text{SH}$) and the empirical standard deviations of point estimates across all 900 replications (solid red vertical lines). \emph{Off-diagonals} show analytic pairwise correlation estimates (black-gray density curves) and the corresponding empirical correlations (red dashed vertical lines).}}
+    \label{fig:sim_constant}
+\end{SCfigure}
+
+\subsubsection{\DIFadd{Correct specification ($f_0 = f^*$), trending decision boundary}}
+\DIFadd{The second simulation is a }\DIFaddend correctly specified setting where the \DIFdelbegin \DIFdel{drift rate depends linearly on motion coherence via $v_i = g_v(X_i, \beta_v) = \beta_v \cdot \mathrm{coherence}_i$, with coherence decreasing monotonically with trial $i$, while all other parameters }\DIFdelend \DIFaddbegin \DIFadd{decision boundary increases linearly from $0.8\beta_a$ to $1.2\beta_a$ from the beginning to the end of the training session, with midpoint value $\beta_a = \bar{a} = 0.625$, while $t_0,|v|,z$ }\DIFaddend are held constant. The \DIFaddbegin \DIFadd{working model uses $a_i=\beta_a x_i$. The }\DIFaddend information matrix equality holds, and all four \DIFaddbegin \DIFadd{covariance }\DIFaddend estimators are expected to be consistent. This setting demonstrates two capabilities of the pseudo-MLE \DIFdelbegin \DIFdel{: }\DIFdelend \DIFaddbegin \DIFadd{in }\DIFaddend modeling DDM parameters as functions of covariates (Section~\ref{sec:covariates}), and \DIFdelbegin \DIFdel{modeling }\DIFdelend \DIFaddbegin \DIFadd{explicitly accounting for }\DIFaddend nonstationary parameter trends with \DIFdelbegin \DIFdel{covariates so that the joint process $(X_i, Y_i)$ remains stationary (Section~\ref{sec:assumptions}}\DIFdelend \DIFaddbegin \DIFadd{the trial number covariate (Figure~\ref{fig:sim_linear}}\DIFaddend ).
+
+\DIFdelbegin %DIFDELCMD < \item %%%
+\DIFdel{\emph{Misspecification, unmodeled parameter variability} ($f_0 \neq f^*$): a misspecified setting where parameters $t_0,v,z$ vary $iid$ across trials, but the working model assumes constant parameters. This constitutes misspecification of type (i; Section~\ref{sec:misspecification}), where the information matrix equality fails and only the sandwich-form estimators $\widehat{V}_\text{MR}$ and $\widehat{V}_\text{AR}$ are expected to remain consistent for the covariance around the pseudo-true parameter $\bm{\theta}^*$}\DIFdelend \DIFaddbegin \DIFadd{Including trial number as a covariate preserves parameter and uncertainty recovery as the decision boundary increases over the session (Figure~\ref{fig:sim_linear}). The model estimates a constant boundary coefficient $\beta_a$, while $a_i$ varies within each replication; estimates of this coefficient and the remaining parameters stay approximately unbiased (relative point biases within $\pm 0.4\%$). All four covariance estimators perform comparably to the constant-parameter setting, demonstrating that systematic changes in decision state can be accommodated within the working likelihood when the relevant trend is modeled}\DIFaddend .
+
+\DIFdelbegin %DIFDELCMD < \end{itemize}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \begin{SCfigure}[][h!]
+    \centering
+    \DIFadd{\includegraphics[width=0.4\textwidth]{docs/manuscript/figures/fig03-sim.pdf}
+    }\caption{\DIFadd{\emph{Correct specification, trending decision boundary.}
+    (A) As in Figure~\ref{fig:sim_constant}A, except the decision boundary $a_i$ increases linearly from $0.8\beta_a$ to $1.2\beta_a$ over the session, while the coefficient $\beta_a=0.625$ and the parameters $t_0,|v|,z$ remain constant. The point estimates are for $\hat\beta_a$ instead of $\hat a$. The schematic below the first column distinguishes the constant coefficient $\beta_a$ from the boundary $a_i$ that changes with the trial number covariate.
+    (B) As in Figure~\ref{fig:sim_constant}B, except that $\beta_a$ replaces $a$.}}
+    \label{fig:sim_linear}
+\end{SCfigure}
+\DIFaddend
+
+\DIFdelbegin \DIFdel{All three settings use realistic parameters taken from \citet{matzke_psychological_2009} (Table~3 Means), rescaled to the present implementation: $\bar{a} = 0.63$, $\bar{t}_0 = 0.435 \pm 0.183$}\DIFdelend \DIFaddbegin \subsubsection{\DIFadd{Misspecification ($f_0 \neq f^*$) with temporal dependence}}
+\DIFadd{The third simulation tests a misspecified setting in which $a$ is fixed while $t_0$, $|v|$, and $z$ switch jointly under one stationary two-state Markov chain, schematically representing switching between ``engaged'' and ``disengaged'' behavioral states. In experiments, features extracted from neural recordings or behavioral videos could be used to model such discrete states of engagement. However, such indicators may be unavailable or omitted from the fitted model}\DIFaddend , \DIFdelbegin \DIFdel{$\bar{v} = 2.23 \pm 1.33$}\DIFdelend \DIFaddbegin \DIFadd{as this example illustrates. The engaged state combines a shorter non-decision time ($t_0=0.395$), stronger evidence accumulation ($|v|=3.56$), and a nearly neutral starting point ($z=0.008$), whereas the disengaged state has a longer non-decision time ($t_0=0.475$)}\DIFaddend , \DIFdelbegin \DIFdel{$\bar{z} = 0.008 \pm 0.37$, where $\bar{\bm\theta}$ denotes the means of the generating distributions and $\pm$ shows variability parameters for $t_0, z$ (uniform) and $v$ (normal) under misspecification. Under correct specification, these mean values serve directly as the true parameters $\bm\theta_0$. Under misspecification, however, the pseudo-true parameters $\bm\theta^*$ are the minimizers of the divergence between the true variable-parameter density and the working constant-parameter density, and therefore need not coincide with the means $\bar{\bm\theta}$ of the generating distributions. Accordingly, $\bm\theta^*$ for the misspecification setting were determined empirically by fitting the working modelto a single large sequence of $n =$ 10, 000 trials; the smaller $b =$ 900 replications of $n =$ 1000 trials were then evaluated relative to this reference. Empirical standard deviations and pairwise correlations of $\hat{\bm\beta}^*$ across replications served as ground-truth standard errors and correlations for evaluating the covariance estimators.
+}%DIFDELCMD <
+
+%DIFDELCMD < %%%
+\subsection{\DIFdel{Simulation Results}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+%DIFDELCMD <
+
+%DIFDELCMD < %%%
+\subsubsection{\DIFdel{Correct specification, constant parameters}}
+%DIFAUXCMD
+\addtocounter{subsubsection}{-1}%DIFAUXCMD
+\DIFdel{Simulations with constant parameters (Figure~\ref{fig:sim_constant}A, B)serve as a baseline for correct specification ($f_0 = f^*$). Point estimates (A; diagonals)are unbiased, meaning the sampling distributions are centered on the true parameters. Pairwise correlations (A; off-diagonals)are positive for $(a, v)$ and $(t_0, z)$, negative for $(a, t_0)$}\DIFdelend \DIFaddbegin \DIFadd{weaker accumulation ($|v|=0.90$)}\DIFaddend , \DIFdelbegin \DIFdel{$(t_0, v)$, and $(v, z)$, and near zero for $(a, z)$. Analytic standard error estimates (B; diagonals)are mostly unbiased except the non-robust estimators ($\widehat{V}_\text{SH}$, $\widehat{V}_\text{OP}$) show a slight upward bias for $v$, and the robust estimators ($\widehat{V}_\text{AR}$, $\widehat{V}_\text{MR}$) a slight downward bias for $t_0$ }\DIFdelend and \DIFdelbegin \DIFdel{$z$.
+The robust estimators also exhibit higher sampling variance than the non-robust estimators, most notably relative to $\widehat{V}_\text{OP}$, which has the lowest variance overall. Analytic pairwise correlation estimates (B; off-diagonals) are generally unbiased, with slight downward biases for $(a, v)$, $(t_0, z)$, and $(v, z)$ across both robust and non-robust estimators. }\DIFdelend \DIFaddbegin \DIFadd{stronger rightward bias ($z=0.350$). State differences were based on the reported across-trial variability in drift rate, non-decision time, and starting point after rescaling to our parameterization \citep{matzke_psychological_2009}.  The Markov chain starts with equal probabilities for the two states and remains in its current state with probability $0.95$, giving a mean state duration of 20 trials \citep{ashwood_mice_2022}.
+}\DIFaddend
+
+\DIFdelbegin %DIFDELCMD < \begin{SCfigure}[][!h]
+%DIFDELCMD <     \centering
+%DIFDELCMD <     %%%
+\DIFdel{
+    }%DIFDELCMD < \caption{%
+{%DIFAUXCMD
+\DIFdel{\textit{Correct specification, constant parameters.}
+    (A) \emph{Diagonals} show sampling distributions of $b=$ 900 point estimates ($\hat{\bm\theta}$; black density curves) around the true parameters ($\bm\theta$; blue vertical lines), where $\pm$ empirical standard deviations (red solid horizontal lines) are taken to be the true standard errors of the estimator. \emph{Off-diagonals} show bivariate sampling distributions of the point estimates (black density contours), where empirical correlations (red dashed lines) are taken to be the true correlations of the estimator. The schematic below each column indicates how the parameter varies over time (i.e., over the $n=$ 1000 trials), in this case indicating that all parameters are constant.
+    (B) \emph{Diagonals} show sampling distributions of the $b=$ 900 analytic standard error estimates (i.e., square roots of the diagonal covariance elements; black=$\widehat{V}_\text{AR}$, dark gray = $\widehat{V}_\text{MR}$, gray = $\widehat{V}_\text{SH}$, light gray = $\widehat{V}_\text{OP}$) and the empirical standard errors from (A; solid red vertical lines). \emph{Off-diagonals} show analytic pairwise correlation estimates (black-gray density curves) and the empirical correlations from (A; red dashed vertical lines).}}
+    %DIFAUXCMD
+%DIFDELCMD < \label{fig:sim_constant}
+%DIFDELCMD < \end{SCfigure}
+%DIFDELCMD <
+
+%DIFDELCMD < %%%
+\subsubsection{\DIFdel{Correct specification, trending drift rate}}
+%DIFAUXCMD
+\addtocounter{subsubsection}{-1}%DIFAUXCMD
+\DIFdel{Simulations where the drift rate $v_i = \beta_v \cdot \mathrm{coherence}_i$ decreases monotonically with trial index (Figure~\ref{fig:sim_linear}A,B) are also correctly specified ($f_0 = f^*$) because nonstationarity is explicitly modeled by the coherence covariate. Results are mostly comparable to the constant parameter simulation above (Figure~\ref{fig:sim_constant}), with the following differences.  Point estimates (A; diagonals) remain unbiased, now replacing the parameter $v$ with the coefficient $\beta_v$. Pairwise correlations (A; off-diagonals)are unchanged.  Analytic standard error estimates (B; diagonals)are no longer biased upward for $\beta_v$ as the non-robust estimators were for $v$; instead, $\widehat{V}_\text{AR}$, $\widehat{V}_\text{MR}$}\DIFdelend \DIFaddbegin \DIFadd{In the fit, the working model omits the unobserved state variable, estimating four constant parameters $a$, $t_0$, $|v|$}\DIFaddend , and \DIFdelbegin \DIFdel{$\widehat{V}_\text{OP}$ all exhibit a slight downward bias for $t_0$ and }\DIFdelend $z$. \DIFdelbegin \DIFdel{Analytic pairwise correlation estimates (B; off-diagonals) show fewer biases, with modest downward biases for $(a,t_0), (t_0, z)$. These results suggest that the covariance estimators remain mostly accurate when nonstationary trends are explicitly modeled.
+}%DIFDELCMD <
+
+%DIFDELCMD < \begin{SCfigure}[][!h]
+%DIFDELCMD <     \centering
+%DIFDELCMD <     %%%
+\DIFdel{
+    }%DIFDELCMD < \caption{%
+{%DIFAUXCMD
+\DIFdel{\textit{Correct specification, trending drift rate.}
+    (A) As in Figure~\ref{fig:sim_constant}A, except the drift rate $v_i = \beta_v \cdot \mathrm{coherence}_i$ decreases monotonically with trial index $i$ as coherence declines (i.e., nonstationary), while the coefficient $\beta_v$ and all other parameters $a, t_0, z$ remain constant over time, such that the point estimates are for $\hat\beta_v$ instead of $\hat{v}$; as indicated by the schematic below the third column.
+    (B) As in Figure~\ref{fig:sim_constant}B, except that $\beta_v$ replaces $v$.}}
+    %DIFAUXCMD
+%DIFDELCMD < \label{fig:sim_linear}
+%DIFDELCMD < \end{SCfigure}
+%DIFDELCMD <
+
+%DIFDELCMD < %%%
+\subsubsection{\DIFdel{Misspecification, unmodeled parameter variability}}
+%DIFAUXCMD
+\addtocounter{subsubsection}{-1}%DIFAUXCMD
+\DIFdel{Simulations under the seven-parameter DDM, in which $t_0$}\DIFdelend \DIFaddbegin \DIFadd{This constitutes misspecification of types (i) and (iii) (Section~\ref{sec:misspecification}).  Only $\widehat{V}_\text{AR}$ accounts for both marginal misspecification and serial dependence, and $\widehat{V}_\text{MR}$ addresses only the former (Figure~\ref{fig:sim_realistic}).  For this simulation, pseudo-true parameters (Section~\ref{sec:misspecification})}\DIFaddend , \DIFdelbegin \DIFdel{$v$, and $z$ are drawn $iid$ from distributions centered on $\bar{\bm\theta}$ }\DIFdelend \DIFaddbegin \DIFadd{which need not equal generating means, were approximated by a single fit to $10^6$ simulated trials.
+}
+
+\DIFadd{Persistent state switching }\DIFaddend (Figure~\ref{fig:sim_realistic}\DIFdelbegin \DIFdel{A,B) , are misspecified ($f_0 \neq f^*$)because this trial-to-trial variability is unaccounted for in the working model. This is an example of overdispersion, where there is greater variability in the decision outcomes than would be expected under the working model. Point estimates (A; diagonals) show upward bias for$t_0$ and $z$, and slight downward bias for $a$ and $v$, relative to the }\DIFdelend \DIFaddbegin \DIFadd{) separates the performance of the non-robust from robust covariance estimators, while point estimates concentrate near their }\DIFaddend pseudo-true \DIFdelbegin \DIFdel{parameters $\bm\theta^*$, which do not coincide with $\bar{\bm\theta}$ ($\bar{a}=0.63$, $a^*=0.58$; $\bar{t}_0=0.435$, $t_0^*=0.435$; $\bar{v}=2.23$, $v^*=1.57$; $\bar{z}=0.008$, $z^*=0.075$). This discrepancy is most apparent for $v$ }\DIFdelend \DIFaddbegin \DIFadd{parameters (relative point biases within $\pm 3.6\%$). Omitted state differences cause marginal misspecification, while state persistence induces dependence between neighboring trials. The fitted constants describe the best working-model approximation to the mixture of engaged and disengaged decision processes. Correcting marginal misspecification alone leaves substantial sampling variability unaccounted for: for $|v|$, $\widehat{V}_\text{MR}$ has standard error relative bias of $-53\%$, compared with $-8\%$ for $\widehat{V}_\text{AR}$. Accounting for dependence captures much of the additional sampling variability caused by persistent switching. The discrepancy also extends to correlations between parameter estimates. Across replications, boundary ($\hat{a}$) }\DIFaddend and \DIFdelbegin \DIFdel{$z$, which are negatively correlated even under correct specification (Figure~\ref{fig:sim_constant}A), such that the downward shift $v^* < \bar{v}$ induced by unmodeled variability is compensated by an upward shift $z^* > \bar{z}$. Pairwise correlations (A; off-diagonals) are mostly unchanged, except the positive association for $(a, v)$ disappears. Analytic standard error estimates(B; diagonals) show divergence between non-robust and robust estimators, where }\DIFdelend \DIFaddbegin \DIFadd{drift magnitude ($|\hat{v}|$) are negatively correlated, yet }\DIFaddend $\widehat{V}_\text{SH}$\DIFdelbegin \DIFdel{and }\DIFdelend \DIFaddbegin \DIFadd{, }\DIFaddend $\widehat{V}_\text{OP}$\DIFdelbegin \DIFdel{exhibit large downward biases for $t_0$, $v$, and $z$, which are mitigated, but not fully corrected, by the robust estimators $\widehat{V}_\text{AR}$ and $\widehat{V}_\text{MR}$.
+The robust estimators still show a slight downward bias for $z$. Analytic pairwise correlation estimates (B; off-diagonals) follow the same pattern, where non-robust estimators are biased downward for $(a, t_0)$, $(a, z)$, $(t_0, z)$ and upward for $(a, v)$}\DIFdelend , \DIFdelbegin \DIFdel{$(z, v)$, with robust estimators largely correcting these biases except for a persistent upward bias in $(z, v)$. }\DIFdelend \DIFaddbegin \DIFadd{and $\widehat{V}_\text{MR}$ covariance estimators give positive estimates, whereas $\widehat{V}_\text{AR}$ accurately recovers the negative direction. Thus, ignoring temporal dependence can misrepresent the joint uncertainty relationships between parameters.
+}
+
+\DIFadd{The most noteworthy consequence of inaccurate uncertainties, especially underestimated standard errors, is that confidence intervals built on them will be too narrow, which can lead to undercoverage and inflated false-positive rates in hypothesis tests. $\widehat{V}_\text{AR}$ reduces these sources of overconfidence by accounting for temporal dependence while retaining an approximate working model that omits engaged versus disengaged states as an example of one of the many possible latent states that might exist in real data. Some underestimation remains at this sample size, because persistent states reduce the effective number of independent trials. $\widehat{V}_\text{AR}$ also depends on how many lags the kernel weights $w_{|i-j|}$ (Section~\ref{sec:covariance-estimation}) span; we used 60, enough to cover the state persistence.
+}\DIFaddend
+
+\DIFdelbegin %DIFDELCMD < \begin{SCfigure}[][!h]
+%DIFDELCMD <     %%%
+\DIFdelend \DIFaddbegin \begin{SCfigure}[][h!]
+    \DIFaddend \centering
+    \DIFdelbegin \DIFdel{
+    }\DIFdelend \DIFaddbegin \DIFadd{\includegraphics[width=0.4\textwidth]{docs/manuscript/figures/fig04-sim.pdf}
+    }\DIFaddend \caption{\DIFdelbegin \DIFdel{\textit{Misspecification, unmodeled parameter variability.}
+    }\DIFdelend \DIFaddbegin \DIFadd{\emph{Misspecification and temporal dependence.}
+    }\DIFaddend (A) As in Figure~\ref{fig:sim_constant}A, \DIFdelbegin \DIFdel{except the }\DIFdelend \DIFaddbegin \DIFadd{with }\DIFaddend blue \DIFdelbegin \DIFdel{vertical }\DIFdelend lines \DIFdelbegin \DIFdel{now indicate }\DIFdelend \DIFaddbegin \DIFadd{indicating }\DIFaddend pseudo-true parameters \DIFdelbegin \DIFdel{under misspecification}\DIFdelend \DIFaddbegin \DIFadd{approximated by a single fit to $10^6$ simulated trials}\DIFaddend . \DIFdelbegin \DIFdel{In this simulation, the parameter }\DIFdelend \DIFaddbegin \DIFadd{The boundary }\DIFaddend $a$ is \DIFdelbegin \DIFdel{constant across time while }\DIFdelend \DIFaddbegin \DIFadd{fixed, and }\DIFaddend $t_0$, \DIFdelbegin \DIFdel{$v$}\DIFdelend \DIFaddbegin \DIFadd{$|v|$}\DIFaddend , and $z$ \DIFdelbegin \DIFdel{vary $iid$ across time, as indicated by }\DIFdelend \DIFaddbegin \DIFadd{switch jointly between ``engaged'' and ``disengaged'' states under one shared chain. Stimulus direction sets }\DIFaddend the \DIFdelbegin \DIFdel{schematic below each column}\DIFdelend \DIFaddbegin \DIFadd{drift sign}\DIFaddend . \DIFaddbegin \DIFadd{The working model estimates four constant parameters and omits the unobserved state.
+    }\DIFaddend (B) As in Figure~\ref{fig:sim_constant}B\DIFdelbegin \DIFdel{, except that under this condition, only the }\DIFdelend \DIFaddbegin \DIFadd{. Only }\DIFaddend black=$\widehat{V}_\text{AR}$ \DIFaddbegin \DIFadd{accounts for both misspecification }\DIFaddend and \DIFaddbegin \DIFadd{serial dependence; }\DIFaddend dark gray=$\widehat{V}_\text{MR}$ \DIFdelbegin \DIFdel{are expected to be consistent estimators under }\DIFdelend \DIFaddbegin \DIFadd{corrects only marginal }\DIFaddend misspecification\DIFdelbegin \DIFdel{(gray=$\widehat{V}_\text{SH}$, light gray=$\widehat{V}_\text{OP}$ are not)}\DIFdelend .}
+    \label{fig:sim_realistic}
+\end{SCfigure}
+\FloatBarrier %DIF >
+
+
+
+
+
+\section{Application to Rat Decision Making}\label{sec:applications}
+
+\subsection{Dataset Description}\DIFaddbegin \label{sec:dataset}
+\DIFaddend To illustrate application to empirical data, we applied this method to behavioral data from a self-paced, two-alternative forced-choice (2AFC) reaction time task performed by rats, as detailed in \citet{reinagel_speed_2013}. In this experimental paradigm, rats had continuous, 24-hour access to the task from their home cages. Trials were self-initiated via a central start port, triggering a visual stimulus of 100 white dots. A subset of these dots moved coherently toward the left or right (signal), while the remainder moved randomly (noise). Rats viewed the stimulus freely until licking a left or right response port to register their choice, which immediately terminated the stimulus. Correct responses yielded a water reward while error responses resulted in a very small reward.
+
+To isolate intrinsic temporal variability of decision-making parameters from experimentally-induced variability, a contiguous sequence of $n=$42,840 trials was selected from a single rat (ID 195) over a 100-day period, starting after that rat had reached the criterion of 80\% correct performance on the task. This \DIFdelbegin \DIFdel{dataset is }\DIFdelend \DIFaddbegin \DIFadd{sequence was chosen because it demonstrates the nonstationarities and temporal correlations that the proposed method is designed to address, as illustrated below in Figure~\ref{fig:rat-beh}, and is }\DIFaddend publicly available on Dryad \DIFdelbegin \DIFdel{(\mbox{\href{https://doi.org/10.5061/dryad.hhmgqnkxb}{https://doi.org/10.5061/dryad.hhmgqnkxb}})}\DIFdelend \DIFaddbegin \DIFadd{\citep{reinagel_rat_2026}}\DIFaddend . Throughout this sequence, task difficulty was held constant at 85\% motion coherence, with the direction of motion chosen randomly to be leftward or rightward on each trial.\footnote{There were two experimentally imposed one-trial-back sequential dependencies: rewards following correct trials were larger than rewards following error trials, and correction trials were imposed after some errors.} Consequently, most observed fluctuations in decision behavior are attributable to the passage of time and internal state changes rather than external manipulations. For the $i^{th}$ trial, stimulus coherence is encoded as the signed covariate $X_i \in \{-0.85, +0.85\}$ (negative for leftward, positive for rightward motion), and the decision outcome as the signed reaction time $Y_i$ (negative for leftward, positive for rightward choice). \DIFdelbegin \DIFdel{Elsewhere}\DIFdelend \DIFaddbegin \DIFadd{Here}\DIFaddend , the drift rate is modeled as a linear function of coherence $v_i = \beta_v X_i$\DIFdelbegin \DIFdel{(Figure~\ref{fig:sim_linear}), so for consistency, }\DIFdelend \DIFaddbegin \DIFadd{, so }\DIFaddend $\beta_v$ estimates are reported instead of $v$ throughout \DIFaddbegin \DIFadd{these analyses}\DIFaddend . With the experimental conditions held constant, we looked for evidence of DDM parameters varying systematically over time, across both within-day and between-day timescales.
+
+\DIFaddbegin \newpage
+
+\DIFaddend \subsection{Descriptive Data Analysis}
+\subsubsection{\DIFdelbegin \DIFdel{Temporal Structure in }\DIFdelend Choices and Reaction Times \DIFaddbegin \DIFadd{Reveal Nonstationary Decision Behavior}\DIFaddend }
+\emph{Between-day} temporal structure shows this rat typically started performing trials after 18:00, continued vigorously for a few hours, and then performed additional bouts over the course of the night (Figure~\ref{fig:rat-beh}A). Vertical breaks in the heatmap were self-initiated by the rat, while horizontal breaks were experimentally initiated, i.e., the rat was temporarily removed from the \DIFdelbegin \DIFdel{study}\DIFdelend \DIFaddbegin \DIFadd{task}\DIFaddend . Over the 100 days, this rat gradually performed fewer and fewer trials per day, a trend explained only by calendar day and no other measured covariates that we checked. Accuracies fluctuated during the first 35 days, showing a gradual increase before plateauing, indicative of improvement with practice; likewise, reaction times were highly variable during these days. From day 36 onward, accuracies continued to fluctuate day-to-day, but less so, and reaction times gradually decreased (Figure~\ref{fig:rat-beh}C). \DIFdelbegin \DIFdel{Nonzero autocorrelations persisted for many days, suggesting day-to-day dependencies in choice and reaction times }\DIFdelend \DIFaddbegin \DIFadd{After the practice period, reaction times showed positive autocorrelation at one- and two-day lags; accuracy autocorrelations were not distinguishable from zero (95\% pointwise intervals)}\DIFaddend .
+
+\emph{Within-day} cumulative reward increases in proportion to the number of trials performed so far (Figure~\ref{fig:rat-beh}B, upper); therefore, effects of trial-in-day could be explained in part by reward satiety. The rat performed at least 100 trials on every day tested, exceeded 500 trials on half the days, and rarely completed 800 trials in a day. Therefore, the sampling (number of observed trials pooled across days) declined with trial-in-day (Figure~\ref{fig:rat-beh}B, lower). In the first 20 trials of each day, the rat was less accurate and responded more quickly. We speculate that this could be transiently unregulated behavior due to intense thirst, alleviated after a few drops of water were earned. Thereafter, accuracies stabilized but reaction times continued to increase (Figure~\ref{fig:rat-beh}D). \DIFdelbegin \DIFdel{Autocorrelations decayed to zero quickly, indicating that fitting the }\DIFdelend \DIFaddbegin \DIFadd{Fitting the within-day }\DIFaddend trends with splines accounted for much of the trial-to-trial dependence\DIFaddbegin \DIFadd{; autocorrelations of the residuals decayed to zero quickly}\DIFaddend .
+
+\DIFdelbegin \DIFdel{Together these results illustrate that naturalistic decision behavior can contain nonstationarity and temporal fluctuations that are typically present but not modeled.
+This interesting temporal structure further motivates the estimation of DDM parameters at these timescales.
+}\DIFdelend \DIFaddbegin \DIFadd{These patterns motivate modeling systematic parameter changes and accounting for remaining temporal dependence in uncertainty estimates.
+}\DIFaddend
+
+\DIFdelbegin %DIFDELCMD < \begin{figure}[!h]
+%DIFDELCMD <     %%%
+\DIFdelendFL \DIFaddbeginFL \begin{figure}[H]
+    \DIFaddendFL \centering
+    \DIFdelbeginFL \DIFdelFL{
+    }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{\includegraphics[width=0.8\textwidth]{docs/manuscript/figures/fig05-rat195.pdf}
+    }\DIFaddendFL \caption{\DIFdelbeginFL \DIFdelFL{\textit{Temporal Structure in Choices and Reaction Times.}}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{\emph{Choices and Reaction Times Reveal Nonstationary Decision Behavior.}}\DIFaddendFL }
+    \DIFdelbeginFL %DIFDELCMD < \subcaption*{
+%DIFDELCMD <     Behavioral results are displayed for $n$=42,840 random dot motion discrimination trials performed by a single rat over 100 days, beginning after the rat had reached the criterion of 80\% correct performance on the task. Left column (A, C) shows between-day temporal structure; right column (B, D) shows within-day temporal structure. A ``day'' is defined as the 24-hour period beginning at 18:00, which was around the time of day this rat usually chose to start trials. (A; top) Trial heat map showing trial counts per hour (colormap). (A; bottom) Points show trial counts per day ($n = 491 \pm 172$). Points in red in A and C (the first 35 days) indicate a period in which the rat continued to improve with practice, before stabilizing thereafter. (B; top) Non-overlapping bins of 20 trials within a day were pooled across days. Points indicate the cumulative water reward received per trial bin, averaged over days. (B; bottom) Points show number of observations (trials) contributing to each point estimate in Panel D. Points in red in B and D (the first 20 trials of each day) are distinguished because accuracy was notably lower in this bin. (C,D) Estimated accuracies and reaction times, with error bars denoting 95\% confidence intervals assuming $iid$ trials, and either a binomial sampling distribution (for accuracy) or a normal approximation to the sampling distribution (for RT). Insets to the right display autocorrelation functions (ACFs) with 95\% pointwise confidence intervals, assuming stationarity. The practice period (red points in C) and first 20 trials of the day (red point in D) were excluded from the ACFs, as they appear nonstationary. Within-day trends in (D) were modeled by fitting piecewise quadratic splines (curves) and then the ACFs were computed on the residuals.
+%DIFDELCMD <     }
+%DIFDELCMD <     %%%
+\DIFdelendFL \DIFaddbeginFL \subcaption*{
+    Behavioral results are displayed for $n$=42,840 random dot motion discrimination trials performed by a single rat over 100 days, beginning after the rat had reached the criterion of 80\% correct performance on the task. Left column (A, C) shows between-day temporal structure; right column (B, D) shows within-day temporal structure. A ``day'' is defined as the 24-hour period beginning at 18:00, which was around the time of day this rat usually chose to start trials. Panels A and C exclude the first 20 trials of each day; panels B and D pool days after day 35 and 20-trial bins labeled 0--800. (A; top) Trial heat map showing trial counts per hour (colormap). (A; bottom) Points show trial counts per day ($n = 522 \pm 206$; mean $\pm$ SD across 79 observed days). Points in red in A and C (the first 35 days) indicate a period in which the rat continued to improve with practice, before stabilizing thereafter. (B; top) Non-overlapping bins of 20 trials within a day were pooled across days. Points indicate the cumulative water reward received per trial bin, averaged over days. (B; bottom) Points show number of observations (trials) contributing to each point estimate in Panel D. Points in red in B and D (the first 20 trials of each day) are distinguished because accuracy was notably lower in this bin. (C,D) Estimated accuracies and reaction times, with error bars denoting 95\% confidence intervals assuming $iid$ trials, and either a binomial sampling distribution (for accuracy) or a normal approximation to the sampling distribution (for RT). Insets to the right display autocorrelation functions (ACFs) with 95\% pointwise confidence intervals, assuming stationarity. The practice period (red points in C) and first 20 trials of the day (red point in D) were excluded from the ACFs, as they appear nonstationary. Within-day trends in (D) were modeled by fitting piecewise quadratic splines (curves) and then the ACFs were computed on the residuals.
+    }
+    \DIFaddendFL \label{fig:rat-beh}
+\end{figure}
+
+\subsubsection{\DIFdelbegin \DIFdel{Temporal Structure in }\DIFdelend DDM Parameters \DIFaddbegin \DIFadd{Reveal Nonstationary Decision States}\DIFaddend }
+\emph{Between-day} temporal structure in DDM parameters estimated by day paralleled the behavior, in which parameters fluctuated widely during the initial practice period before stabilizing (Figure~\ref{fig:rat-ddm}A, C). \DIFdelbegin \DIFdel{The general increases in accuracy and decreases in reaction times over the study were }\DIFdelend \DIFaddbegin \DIFadd{In principle, the observed changes in reaction times (Figure~\ref{fig:rat-beh}C) could reflect changes in $a$, $\beta_v$, $z$, or some combination thereof. Fitting the DDM by day reveals that, in this case, they are }\DIFaddend explained by both increases in the decision boundary ($a$) and drift rate coefficient ($\beta_v$), suggesting the rat became both more cautious and attentive to the motion stimulus with practice. The rat \DIFaddbegin \DIFadd{also }\DIFaddend had a persistent rightward bias (positive $z$) that was strongest at the start of the study and decreased thereafter. \DIFaddbegin \DIFadd{All panels show estimates from the proposed pseudo-MLE with confidence intervals from $\widehat{V}_\text{AR}$ \eqref{eq:V_ar}, robust to misspecification and temporal dependence, as assessed in Section~\ref{sec:simulations}. Comparing Figure~\ref{fig:rat-ddm} }\DIFaddend Panels (A) and (C), the latter controlling for within-day nonstationarity by including trial-in-day spline covariates and reporting each day's fitted value at the reference trial 400, yielded broadly similar between-day point estimates. \DIFdelbegin \DIFdel{Nevertheless, confidence }\DIFdelend \DIFaddbegin \DIFadd{Confidence }\DIFaddend intervals in (C) were \DIFdelbegin \DIFdel{often narrower than in }\DIFdelend \DIFaddbegin \DIFadd{similar in width to those in }\DIFaddend (A); \DIFdelbegin \DIFdel{across parameters, }\DIFdelend standard errors were on average \DIFdelbegin \DIFdel{16}\DIFdelend \DIFaddbegin \DIFadd{1.35}\DIFaddend \% smaller, \DIFdelbegin \DIFdel{indicating that }\DIFdelend \DIFaddbegin \DIFadd{averaging relative reductions across days and parameters. The simulations in Section~\ref{sec:simulations} show improved uncertainty estimates under unmodeled variability and temporal dependence, with some finite-sample bias. Thus, }\DIFaddend accounting for within-day \DIFdelbegin \DIFdel{nonstationary trends mainly improved estimation precision rather than }\DIFdelend \DIFaddbegin \DIFadd{nonstationarity yielded little change in uncertainty, without }\DIFaddend notably altering the inferred between-day fluctuations. \DIFdelbegin \DIFdel{Lastly, nonzero autocorrelations persisted for several days, suggesting day-to-day dependencies in decision states}\DIFdelend \DIFaddbegin \DIFadd{After the practice period, both daily analyses showed positive lag-one autocorrelation in boundary height and starting point, but no detectable autocorrelation in non-decision time (95\% pointwise intervals)}\DIFaddend .
+
+\emph{Within-day} temporal structure in DDM parameters estimated by trial-in-day likewise paralleled the behavior, where the low accuracy and fast reaction times in the first 20 trials of each day (Figure~\ref{fig:rat-beh}D) were explained by a low decision boundary ($a$) and drift rate coefficient ($\beta_v$; Figure~\ref{fig:rat-ddm}B\DIFdelbegin \DIFdel{, D}\DIFdelend ). The monotonic increase in reaction times throughout the day (Figure~\ref{fig:rat-beh}D, lower) was \DIFdelbegin \DIFdel{explained by both }\DIFdelend \DIFaddbegin \DIFadd{accompanied by overall }\DIFaddend increases in the decision boundary ($a$) and non-decision time ($t_0$), \DIFaddbegin \DIFadd{and a decrease in the drift rate coefficient ($\beta_v$), }\DIFaddend most apparent in \DIFdelbegin \DIFdel{(}\DIFdelend Figure~\ref{fig:rat-ddm}D\DIFdelbegin \DIFdel{)}\DIFdelend . This suggests the rat became more cautious and less eager as the day progressed as its need for water was gradually satiated. \DIFdelbegin \DIFdel{While }\DIFdelend \DIFaddbegin \DIFadd{In (D), }\DIFaddend the drift rate coefficient ($\beta_v$) \DIFdelbegin \DIFdel{and }\DIFdelend \DIFaddbegin \DIFadd{decreased and non-decision time ($t_0$) increased across the day, whereas changes in the decision boundary ($a$) and fluctuations in the }\DIFaddend relative starting point ($z$) \DIFdelbegin \DIFdel{in (D) appeared to oscillate, these oscillations }\DIFdelend were not distinguishable from a constant at this confidence level, highlighting the importance of uncertainty quantification for avoiding misinterpretation of parameter fluctuations. Collectively, the observed trends in DDM parameters reflected changes in latent decision states, especially the \DIFdelbegin \DIFdel{monotonically increasing decision bound and }\DIFdelend \DIFaddbegin \DIFadd{overall increase in }\DIFaddend non-decision time \DIFaddbegin \DIFadd{and decrease in drift rate }\DIFaddend within a day. \DIFaddbegin \DIFadd{These changes are large relative to their uncertainty, indicating that the observed changes in decision states reflect nonstationarity rather than estimation noise.
+}\DIFaddend
+
+\DIFdelbegin %DIFDELCMD < \begin{figure}[!h]
+%DIFDELCMD <     %%%
+\DIFdelendFL \DIFaddbeginFL \begin{figure}[H]
+    \DIFaddendFL \centering
+    \DIFdelbeginFL \DIFdelFL{
+    }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{\includegraphics[width=0.8\textwidth]{docs/manuscript/figures/fig06-rat195.pdf}
+    }\DIFaddendFL \caption{\DIFdelbeginFL \DIFdelFL{\textit{Temporal Structure in DDM Parameters.}}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{\emph{DDM Parameters Reveal Nonstationary Decision States.}}\DIFaddendFL }
+    \DIFaddbeginFL \subcaption*{
+        Estimated DDM parameters and coefficient $\beta_v$ of motion coherence, for the data shown in Figure~\ref{fig:rat-beh}. All panels show pseudo-MLE estimates with 95\% confidence intervals from $\widehat{V}_\text{AR}$ \eqref{eq:V_ar}, robust to temporal dependence and parameter variability. Left column (A, C) shows between-day structure; right column (B, D) shows within-day structure. (A) Daily parameter/coefficient estimates, excluding the first 20 trials of each day; red marks the practice period, excluded from the between-day ACF insets. (B) Parameter/coefficient estimates per 20-trial bin within a day, pooled over days after day 35, and piecewise quadratic splines fit to point estimates; red marks the first 20 trials, excluded from the residual ACF insets. (C, D) Extended analyses accounting for within-day nonstationarity omitted from (A, B). (D) A single model is fit to trials after day 35 in 20-trial bins labeled 20--800, excluding the first 20 trials of each day, with parameters modeled as piecewise quadratic splines of the trial-in-day covariate. Simultaneous 95\% confidence bands are obtained via the delta method applied to $\widehat{V}_\text{AR}$ \eqref{eq:V_ar}, with a Bonferroni correction over the number of unique trial bins per day. Vertical dashed lines mark reference trial 400; horizontal dashed lines show the corresponding reference values. (C) Extends the between-day analysis of (A) by holding all spline shape coefficients fixed at the values estimated in (D), refitting only the intercept per day, and reporting the fitted value at the reference trial 400, thereby isolating between-day shifts in each DDM parameter while controlling for within-day nonstationarity. Confidence intervals in (C) are conditional on the estimated spline shape coefficients.
+    }
+    \DIFaddendFL \label{fig:rat-ddm}
+\end{figure}
+\DIFdelbegin %DIFDELCMD < \vspace{-1em}
+%DIFDELCMD < {\small
+%DIFDELCMD <     %%%
+\DIFdel{Estimated DDM parameters and coefficient $\beta_v$ of motion coherence, corresponding to Figure~\ref{fig:rat-beh}. Left column (A, C) shows between-day temporal structure; right column (B, D) shows within-day temporal structure. (A) Parameter/coefficient estimates per day in the study with 95\% confidence intervals \eqref{eq:V_ar} robust to misspecification and autocorrelation; red marks the practice period days and insets show between-day ACFs excluding the points in red.
+(B) Parameter/coefficient estimates per trial within a day with 95\% confidence intervals \eqref{eq:V_ar} and piecewise quadratic splines fit to point estimates; red marks the first 20 trials of the day and insets show within-day ACFs of the fitted residuals excluding the points in red. However, neither (A) nor (B) explicitly accounts for the within-day nonstationarity visible as trends over trial-in-day. (C, D) Extended analyses addressing this within-day nonstationarity. (D)A single model is fit to all trials (excluding both the first 35 days and first 20 trials of each day, shown in red)where parameters are modeled as piecewise quadratic splines of the trial-in-day covariate.  Simultaneous 95\% confidence bands are obtained via the delta method applied to \eqref{eq:V_ar}, with a Bonferroni correction over the number of unique trial bins per day. The vertical dashed lines show the reference trial 400, and the dashed horizontal lines indicate the corresponding reference value held constant across trials.  (C) Extends the between-day analysis of (A) by holding all spline shape coefficients fixed at the values estimated in (D) , refitting only the intercept per day, and reporting the fitted value at the reference trial 400, thereby isolating between-day shifts in each DDM parameter while controlling for within-day nonstationarity.
+}%DIFDELCMD < }
+%DIFDELCMD < %%%
+\DIFdelend
+
+
+
+
+\section{Practical Considerations}\label{sec:practical-consideration}
+\DIFaddbegin
+
+\subsection*{\DIFadd{The Pseudo-MLE Method Can Fit Models that Reproduce Late Errors}}
+\DIFadd{Human and monkey data often show a difference in the relative speeds of correct and error responses (late errors) \citep{ratcliff_diffusion_2008, ratcliff_diffusion_2016, roitman_response_2002, shevinsky_interaction_2019}. When parameters are assumed constant, }\DIFadd{the }\DIFadd{four-parameter DDM systematically fails to reproduce this difference. Historically, this motivated the seven-parameter DDM, which adds independent across-trial variability in drift rate, starting point, and non-decision time \citep{ratcliff_theory_1978, ratcliff_modeling_1998, ratcliff_diffusion_2008}. The pseudo-MLE method presented above requires a differentiable analytic solution to the reaction time distribution, which is lacking for the seven-parameter DDM.
+}
+
+\DIFadd{Nevertheless, the conditional four-parameter DDM we describe here \eqref{eq:g} can model data with late errors.  To illustrate this, we simulated a hypothetical subject in which drift rate $|v|$ was modulated by arousal, and arousal was tracked by the observable proxy of pupil diameter (Figure~\ref{fig:pupil-drift}).  Drift follows $v_i = c_i(\beta_{v,0} + \beta_{v,1}p_i)$, where signed coherence $c_i \in \{-1,+1\}$ determines the correct response direction and pupil diameter $p_i$ varies slowly across trials as a Gaussian process (white noise smoothed by a Gaussian kernel with a standard deviation of }\DIFadd{20 }\DIFadd{trials). The remaining parameters are fixed at the values in Section~\ref{sec:simulations}. This model exhibits slow variation in $|v|$ despite constant stimulus strength (Figure~\ref{fig:pupil-drift}A, black dashed curve). As pupil-linked drift rate decreases, responses become both slower and less accurate. Consequently, longer reaction times contain a greater proportion of low-drift trials. Thus, reaction time data simulated from this model reproduced the late-error phenotype often seen in primate data (Figure~\ref{fig:pupil-drift}B, black).
+}
+
+\DIFadd{We used the pseudo-MLE method to fit the covariate-dependent four-parameter model to these simulated trials. Although arousal modulated only drift rate in the generating model, the pupil measure was provided as a covariate for all four DDM parameters. The pseudo-MLE method correctly recovered a strong dependence of $|v|$ (but not $t_0$, $z$, or $a$) on pupil diameter, and successfully reproduced the late error phenotype (Figure~\ref{fig:pupil-drift}B, red). As expected, a seven-parameter model fit by Bayesian MCMC in HSSM v0.5.0 \citep{fengler_hssm_2026} also reproduced the late errors (Figure~\ref{fig:pupil-drift}B, blue), whereas the constant four-parameter DDM (fit using pseudo-MLE) failed to replicate this trend (Figure~\ref{fig:pupil-drift}B, gray).
+}
+
+\DIFadd{The temporal structures of $|v|$ implied by the three models are overlaid in Figure~\ref{fig:pupil-drift}A. The seven-parameter model assumes conditionally independent drifts $v_i \mid c_i \sim \mathcal{N}(c_i\mu_v,s_v^2)$, so it captures the marginal variability in drift but not its temporal structure (blue), which the covariate-dependent model recovers together with its uncertainty (red).  We note that one could fit a combined model in which variability in $|v|$ includes both covariate-dependence and noise. Such a model would be compatible with either MCMC or pseudo-MLE fitting methods; unlike the seven-parameter DDM, }\DIFadd{a }\DIFadd{five-parameter DDM with a noise term for the drift rate does have a differentiable analytic solution \citep{navarro_fast_2009}. Neither of the other noise terms produces late errors, since variability in $t_0$ shifts error and correct response times equally and variability in $z$ produces fast errors \citep{ratcliff_modeling_1998}.
+}\DIFaddend
+
+
+\DIFdelbegin \DIFdel{To contextualize the computational cost and parameter recovery of the proposed }\DIFdelend \DIFaddbegin \begin{figure}[H]
+    \centering
+    \DIFaddFL{\includegraphics[width=0.8\textwidth]{docs/manuscript/figures/fig07-pupil.pdf}
+    }\caption{\DIFaddFL{\emph{A Covariate-dependent Four-parameter DDM Can Reproduce Late Errors}}}
+    \subcaption*{Results for $n=1000$ simulated trials with pupil-dependent drift $v_i = c_i(\beta_{v,0} + \beta_{v,1}p_i)$ and fixed $a$, $z$, and $t_0$.
+    (A) True drift rate $|v_i|$ (black dashed) and pointwise 95\% confidence bands for the constant (gray) and pupil-dependent (red) four-parameter fits. The seven-parameter model (blue) assumes $v_i \mid c_i \sim \mathcal{N}(c_i\mu_v,s_v^2)$. Its trace shows absolute values of independent draws from $\mathcal{N}(\mu_v,s_v^2)$ at the posterior-mean parameters, representing across-trial variability rather than estimation uncertainty.
+    (B) Model-implied conditional accuracy functions, $P(\text{correct}\mid RT)$, calculated as the ratio of the correct-response mixture density to the total (correct + error) mixture density. Points show the accuracy estimated from 1000 simulated trials within reaction-time deciles with 95\% binomial confidence intervals. Both the pupil-dependent (red) and seven-parameter (blue) fits approximate the true declining conditional accuracy function, whereas the constant four-parameter fit does not.}
+    \label{fig:pupil-drift}
+\end{figure}
+
+\subsection*{\DIFadd{Comparison with the Seven-Parameter DDM Fitted by MCMC}}
+\DIFadd{The results above suggest that fitting a covariate-dependent four-parameter DDM to realistic data using }\DIFaddend pseudo-MLE \DIFaddbegin \DIFadd{would provide more accurate uncertainty estimates than fitting the same data with a seven-parameter DDM using MCMC.  For this comparison we implemented a simulation that combines all the sources of variability considered above (Figure~\ref{fig:mle-mcmc}A). Each simulation consisted of sessions of 1000 trials. Within each session, the decision boundary ($a$) increased linearly as in Figure~\ref{fig:sim_linear}, and drift rate ($|v|$) varied with pupil diameter as in Figure~\ref{fig:pupil-drift}, with an independent pupil trace for each session. Non-decision time ($t_0$) and starting point ($z$) switched jointly between the two ``engaged'' and ``disengaged'' persistent states of Figure~\ref{fig:sim_realistic}, with switching probability 0.05 per trial. The state was omitted from both fitted models, introducing both misspecification and temporal dependence. The four-parameter fitted model included the session-time and pupil covariates, with standard errors of the point estimates obtained from the four covariance estimators \eqref{eq:V_ar}--\eqref{eq:V_sh}.  The seven-parameter fitted model included stimulus direction but no other covariates, so it models trial-to-trial variability as independent across-trial variability in $t_0$}\DIFaddend , \DIFdelbegin \DIFdel{we compare it to a Bayesian Markov Chain Monte Carlo (MCMC ) estimator from the \emph{HSSM} software }\DIFdelend \DIFaddbegin \DIFadd{$v$, and $z$.
+}
+
+\DIFadd{The covariate-dependent four-parameter model was fitted by pseudo-MLE \eqref{eq:beta_}, and the seven-parameter model by Bayesian MCMC in \emph{HSSM} v0.5.0 }\DIFaddend \citep{fengler_hssm_2026}, the successor to \DIFdelbegin \DIFdel{the widely used \emph{HDDM} software \citep{wiecki_hddm_2013}. Both methods were applied }\DIFdelend \DIFaddbegin \DIFadd{\emph{HDDM} \citep{wiecki_hddm_2013}, using the default settings of four chains with 1000 tuning iterations and 1000 retained samples each. Both models were fit }\DIFaddend to the same simulated \DIFdelbegin \DIFdel{, correctly specified sequence of choices and reaction times with parameters $\bm\theta = \{a = 0.63, t_0 = 0.435, v = 2.23, z = 0.008\}$ \citep{matzke_psychological_2009}, $n=\{500, 1000, 5000, 10000\}$ trials, and $b=100$ replications.
+Likewise, both methods were initialized at the same starting parameter values and constrained to a single CPU core per replication while parallelizing across replications on an 11-core macOS machine; otherwise, default settings were used. \emph{HSSM} (v0.3.0)defaults to 1000 tuning iterations, 1000 posterior draws, and 2 independent chainsrun sequentially. We compare runtime in seconds (averaged across replications), and root mean squared error (RMSE) of parameter and standard error estimates :
+}\begin{displaymath}
+    \DIFdel{\text{RMSE}(\hat{\bm\theta}) = \sqrt{\frac{1}{b} \sum_{j=1}^b (\hat{\bm\theta}_j - \bm\theta)^2}, \quad \text{RMSE}(\widehat{\text{se}}(\hat{\bm\theta})) = \sqrt{\frac{1}{b} \sum_{j=1}^b \bigl(\widehat{\text{se}}(\hat{\bm\theta})_j - \text{se}(\hat{\bm\theta})\bigr)^2}.
+}\end{displaymath}%DIFAUXCMD
+\DIFdel{Here, $\hat{\bm\theta}_j$ is the point estimate for the $j$-th replication, $\widehat{\text{se}}(\hat{\bm\theta})_j$ is its estimated standard error (standard error for MLE, marginal posterior standard deviation for MCMC )}\DIFdelend \DIFaddbegin \DIFadd{samples of $n=\{1000, 3000, 5000, 10{,}000\}$ trials (one to ten sessions). The MCMC fits converged ($\hat{R} \le 1.01$ and bulk effective sample size $\ge 400$ for every parameter) in $92\%$ of replications ($88$--$96\%$ across sample sizes); replications that did not converge or exceeded the time limit were excluded, leaving $b=780$ paired replications per sample size. Fits were distributed in parallel across two macOS machines (10 CPUs, 16 GB RAM each) and one Windows machine (24 CPUs, 64 GB RAM).
+}
+
+\DIFadd{The MLE fitting method was computationally more efficient than MCMC, as expected. Unlike the closed-form four-parameter density \eqref{eq:f}, the seven-parameter likelihood must be integrated numerically over across-trial variability at every evaluation. Runtime grew approximately linearly with sample size for both methods (Figure~\ref{fig:mle-mcmc}B): $30\,\text{s} + 210\,\text{s} \times n/1000$ for the seven-parameter MCMC fit (four chains on four CPUs), and $0.3\,\text{s} + 0.11\,\text{s} \times n/1000$ for the four-parameter pseudo-MLE on one CPU. On average, pseudo-MLE fits were about 600--1600 times faster across sample sizes, using a quarter of the CPUs. Some MCMC fits had outlier runtimes (more than three times the median) when a chain ventured into an expensive region of parameter space (Figure~\ref{fig:mle-mcmc}B, dashed bars): $0\%$}\DIFaddend , \DIFdelbegin \DIFdel{and $\text{se}(\hat{\bm\theta})$ is the empirical standard deviation }\DIFdelend \DIFaddbegin \DIFadd{$0.4\%$, $1.8\%$, and $8.9\%$ of the fits shown at $n=\{1000, 3000, 5000, 10{,}000\}$. From the fitted lines in Figure~\ref{fig:mle-mcmc}B, on a single 10-CPU machine running two MCMC fits at a time (four CPUs each) or eight pseudo-MLE fits at a time (one CPU each), the $b=780$ converged replications at all four sample sizes would take about 18.5 days by MCMC and 5 minutes by pseudo-MLE; non-converged fits and outlier runtimes would add substantially to the MCMC time, unless outlier fits were terminated. These estimates cover fitting only; simulating the data adds substantially to the runtime and machine resources of the full experiment, and parallel fits compete for shared resources, which can slow each fit.  For another example, \citet{nguyen_different_2022} fit the seven-parameter model by MCMC to $n=425{,}998$ trials, five times from different initializations. Extrapolating linearly to that sample size, and excluding outlier runtimes (as if such fits were terminated), one fit would take about 25 hours by MCMC, or about 5 days for all five, compared with under a minute by pseudo-MLE. Accounting for non-converged fits and for outlier runtimes that stall chains, the MCMC compute time could be much higher. Anecdotally, MCMC compute time also depends on the structure of the data, so this extrapolation is an estimate for this example simulation only.
+}
+
+\DIFadd{We compare both models' point estimates of the boundary at mid-session $\bar{a}$, non-decision time $\bar{t}_0$, drift rate at mean pupil diameter $\overline{|v|}$, and starting point $\bar{z}$ to their pseudo-true values (Section~\ref{sec:simulations}), approximated for the four-parameter model by a single fit to $10^6$ simulated trials and for the seven-parameter model by the mean }\DIFaddend of \DIFdelbegin \DIFdel{the $b$ parameter estimates, serving as the true standard error}\DIFdelend \DIFaddbegin \DIFadd{10 converged MCMC fits to $100{,}000$ trials each, an approximation that was stable from $25{,}000$ trials onward. Pseudo-true parameters are not equivalent to the generating means of parameters as both models pull $\bar{t}_0$ and $\bar{z}$ closer towards the engaged versus disengaged state. Point estimates from both models were close to their pseudo-true values, with bias decreasing with sample size for $\bar{t}_0$, $\overline{|v|}$, and $\bar{z}$ (Figure~\ref{fig:mle-mcmc}C): pseudo-MLE estimates were nearly unbiased \eqref{eq:rb} (within $0.3\%$ at $n=10{,}000$), whereas MCMC estimates were more biased, most for $\bar{z}$ ($2.0\%$ at $n=10{,}000$)}\DIFaddend . \DIFaddbegin \DIFadd{Pseudo-MLE estimates were also more precise for $\bar{a}$, $\bar{t}_0$, and $\overline{|v|}$ (Figure~\ref{fig:mle-mcmc}D), most markedly for $\overline{|v|}$, whose relative standard deviation was less than half that of MCMC.
+}\DIFaddend
+
+Theoretically, \DIFdelbegin \DIFdel{parameters }\DIFdelend \DIFaddbegin \DIFadd{both point estimates }\DIFaddend and standard errors \DIFdelbegin \DIFdel{are different when comparing }\DIFdelend \DIFaddbegin \DIFadd{have different meanings in the }\DIFaddend MLE (Frequentist) and MCMC (Bayesian) methods\DIFdelbegin \DIFdel{, as the latter }\DIFdelend \DIFaddbegin \DIFadd{. MCMC }\DIFaddend defines a prior on the parameter space\DIFdelbegin \DIFdel{. Additionally, MCMC }\DIFdelend \DIFaddbegin \DIFadd{, and }\DIFaddend estimates the full posterior distribution from which point estimates (marginal posterior means) and their standard errors (marginal posterior standard deviations) are calculated. \DIFdelbegin \DIFdel{Yet }\DIFdelend \DIFaddbegin \DIFadd{However, }\DIFaddend the influence of the prior diminishes at large samples, and asymptotically \DIFdelbegin \DIFdel{, }\DIFdelend the posterior converges to a normal distribution centered on the MLE with covariance \DIFdelbegin \DIFdel{$\mathscr{I}_{\bm\theta}^{-1}$ \citep[Theorem~10.1]{van_der_vaart_asymptotic_1998}; }\DIFdelend \DIFaddbegin \DIFadd{$(n\mathscr{I}_{\bm\beta})^{-1}$, where $\mathscr{I}_{\bm\beta}$ is the per-trial Fisher information defined in Section~\ref{sec:properties} \citep{van_der_vaart_asymptotic_1998}; this is }\DIFaddend the same as the MLE \DIFdelbegin \DIFdel{under $iid$ trials and correct specificationin Section~\ref{sec:properties}}\DIFdelend \DIFaddbegin \DIFadd{covariance as $n \to \infty$ under correct specification}\DIFaddend .  This theorem links MLE and MCMC inference \DIFdelbegin \DIFdel{at large samples, and therefore we can compare the RMSE of parameter and standard error estimates of these methods.
+}\DIFdelend \DIFaddbegin \DIFadd{in the limit of large samples. Based on this asymptotic assumption, users may be inclined to interpret the $2.5\%$ and $97.5\%$ quantiles of the MCMC's marginal posterior distribution as $95\%$ confidence intervals on the point estimates. Whether this is a good approximation for finite samples under correct specification is not explored here; in any case it is not even asymptotically true under misspecification. Under misspecification, the posterior covariance approaches the inverse Hessian, estimated for the pseudo-MLE by $\widehat{V}_\text{SH}$ \eqref{eq:V_sh}, rather than the sandwich covariance estimated by $\widehat{V}_\text{AR}$ \eqref{eq:V_ar}, and so accounts for neither misspecification nor temporal dependence \citep{shaby_open-faced_2014}.
+}\DIFaddend
+
+\DIFdelbegin \DIFdel{Figure~\ref{fig:mle-mcmc} compares MLE and MCMCunder $iid$ trials and correct specification , across four sequence lengths. MCMC takes $9$}\DIFdelend \DIFaddbegin \DIFadd{We compared the relative bias of the standard errors \eqref{eq:rb} and the coverage of $95\%$ intervals of the two models (Figure~\ref{fig:mle-mcmc}E,F). For $\overline{|v|}$, whose variation the four-parameter model captures through the pupil covariate, all four pseudo-MLE covariance estimators were accurate (standard error relative biases within $7\%$), whereas the seven-parameter posterior standard deviation underestimated the standard error by $43$}\DIFaddend --\DIFdelbegin \DIFdel{$43\times$ longer, with the gap widening at larger $n$ as the per-sample likelihood evaluation cost compounds over many posterior samples.
+MLE is more computationally efficient because it uses first- and second-order likelihood information to converge directly to a point estimate,whereas MCMC must characterize the full posterior distribution through stochastic sampling. Despite this difference in computational cost, both methods recover parameters and their standard errors accurately, where both improve at larger $n$, and MLE performs as well or better than MCMC across most settings (except for $\text{RMSE}(\widehat{\text{se}}(\hat{v}))$ }\DIFdelend \DIFaddbegin \DIFadd{$45\%$ at every sample size ($69$--$74\%$ coverage). For $\bar{t}_0$ and $\bar{z}$, which switch with the unmodeled state, $\widehat{V}_\text{SH}$ underestimated the standard errors by $24$--$40\%$ at every sample size, and $\widehat{V}_\text{OP}$ and $\widehat{V}_\text{MR}$, which ignore temporal dependence, by $12$--$52\%$. Consistent with the theory above, the seven-parameter posterior standard deviation did also, and for $\bar{t}_0$ and $\bar{a}$ its underestimate grew with sample size, reaching $88\%$ for $\bar{t}_0$ ($10\%$ coverage) and $39\%$ for $\bar{a}$ ($68\%$ coverage) at $n=10{,}000$. Thus, although the seven-parameter model accounts for across-trial variability, its uncertainty estimates remain biased when that variability persists over many trials rather than varying independently from trial-to-trial.  In contrast, the bias of the autocorrelation-robust estimator $\widehat{V}_\text{AR}$ decreased with sample size, from up to $20\%$ }\DIFaddend at $n=1000$ \DIFdelbegin \DIFdel{trials). }%DIFDELCMD <
+
+%DIFDELCMD < \begin{figure}[!h]
+%DIFDELCMD <     %%%
+\DIFdelendFL \DIFaddbeginFL \DIFaddFL{to within $6\%$ for all four parameters at $n=10{,}000$ ($93$--$95\%$ coverage).  We conclude that the theoretical advantage of autocorrelation-robust uncertainty estimates could have practical consequences for interpretation of data containing unmodeled, temporally correlated variability, especially at large sample sizes.
+}\begin{figure}[H]
+    \DIFaddendFL \centering
+    \DIFdelbeginFL \DIFdelFL{
+    }%DIFDELCMD < \caption{%
+{%DIFAUXCMD
+\DIFdelFL{\textit{Comparison of MLE and MCMC.}}}
+    %DIFAUXCMD
+%DIFDELCMD < \subcaption*{
+%DIFDELCMD <     Solid lines denote MLE, dashed lines denote MCMC, and different marker shapes distinguish the four parameters $a, t_0, v$, and $z$ across all panels.
+%DIFDELCMD <     (A) Average runtime in seconds across replications as a function of sample size.
+%DIFDELCMD <     (B) RMSE of the parameter estimates, in the original units of $a, t_0, v$, and $z$.
+%DIFDELCMD <     (C) RMSE of the standard error estimates.
+%DIFDELCMD <     }
+%DIFDELCMD <     %%%
+\DIFdelendFL \DIFaddbeginFL \DIFaddFL{\includegraphics[width=0.8\textwidth]{docs/manuscript/figures/fig08-mcmc.pdf}
+    }\caption{\DIFaddFL{\emph{Comparison of Pseudo-MLE and MCMC Under Misspecification and Temporal Dependence.}}}
+    \subcaption*{
+    Colors denote the four-parameter pseudo-MLE with $\widehat{V}_\text{AR}$, $\widehat{V}_\text{MR}$, $\widehat{V}_\text{OP}$, or $\widehat{V}_\text{SH}$ standard errors (dark to light red, with distinct markers), which share point estimates, and the seven-parameter MCMC (blue).
+    (A) Generating parameters of one example replication of $n=3000$ trials (three sessions, separated by dashed lines): boundary $a$ increasing within each session, $t_0$ and $z$ switching with the hidden state, and pupil-dependent drift rate $|v|$.
+    (B) Runtime of each fit (points, log scale) with means (black bars): the first 280 pseudo-MLE fits per sample size on one macOS machine (one CPU each), and the first 280 converged MCMC fits per sample size on the two macOS machines (four CPUs each). Lines are least-squares fits with an intercept, given in the legend. MCMC lines and solid bars exclude outlier runtimes (more than three times the median) and fits that ran concurrently with them on the same machine; dashed bars include them.
+    (C) Relative bias of point estimates \eqref{eq:rb} relative to each model's pseudo-true values.
+    (D) Relative standard deviation of point estimates across replications, $100\,\text{se}(\hat{\bm\theta})/\bm\theta^*$.
+    (E) Relative bias of the reported standard errors (SE) of each method \eqref{eq:rb}.
+    (F) Coverage of nominal 95\% intervals (MCMC: posterior mean $\pm 1.96$ posterior standard deviations). Gray bands show the 95\% Monte Carlo range around nominal coverage.
+    In C--F, rows show the four reported quantities and the x-axis shows sample size, with $b=780$ paired replications per sample size. Error bars are 95\% Monte Carlo intervals (via the delta method in D and E).
+    }
+    \DIFaddendFL \label{fig:mle-mcmc}
+\end{figure}
+
+\DIFdelbegin \DIFdel{In context, both methods allow for covariate modeling and uncertainty quantification; however, MCMC as implemented assumes $iid$ trials and correct specification \citep{wiecki_hddm_2013, vincent_recurrent_2018}. Therefore, standard errors are likely underestimated under temporal dependence and unmodeled parameter variability, while we show that pseudo-MLE robustly estimates standard errors in this setting (Figure~\ref{fig:sim_realistic}).  }\DIFdelend That said, \DIFdelbegin \DIFdel{their MCMC approach has a lot to offer that we cannot}\DIFdelend \DIFaddbegin \DIFadd{MCMC offers a lot that our method does not}\DIFaddend . Most notably, \DIFdelbegin \DIFdel{the \emph{HSSM} software }\DIFdelend \DIFaddbegin \DIFadd{it }\DIFaddend can approximate likelihoods when no analytical form exists, differentiable or not \citep{fengler_hssm_2026, fengler_beyond_2022, fengler_likelihood_2021}. This allows for a wide class of DDMs beyond the \DIFdelbegin \DIFdel{four-parameter model}\DIFdelend \DIFaddbegin \DIFadd{four- and seven-parameter models}\DIFaddend , including the \DIFdelbegin \DIFdel{seven-parameter model \citep{ratcliff_modeling_1998, ratcliff_estimating_2002}, }\DIFdelend collapsing-bound model \citep{drugowitsch_cost_2012}, L\'{e}vy-flight and Cauchy-flight models \DIFdelbegin \DIFdel{\citep{voss_sequential_2019}. Also, it can }\DIFdelend \DIFaddbegin \DIFadd{\citep{voss_sequential_2019, hato_levy_2025}. It can also }\DIFaddend implement hierarchical structures to pool data across subjects or sessions, improving estimation accuracy when individual data is sparse. \DIFdelbegin \DIFdel{Therefore, while Bayesian MCMC offers extensive flexibility for complex and hierarchical generative models , our }\DIFdelend \DIFaddbegin \DIFadd{Sandwich adjustments could extend robust uncertainty to these models \citep{shaby_open-faced_2014}. Overall, the covariate-dependent four-parameter DDM fitted by }\DIFaddend pseudo-MLE \DIFdelbegin \DIFdel{approach provides a highly scalable, explicitly robust alternative for fast inference and uncertainty quantification under temporal dependence and parameter variability }\DIFdelend \DIFaddbegin \DIFadd{is appropriate when the research question concerns how measured covariates relate to decision-making parameters, particularly when trials are temporally dependent or many fits are required, as in simulation studies or analyses of many subjects, sessions, or time windows. Richer DDMs fitted by MCMC are preferable when across-trial variability or alternative within-trial mechanisms, such as collapsing bounds, are themselves of interest, or when sparse individual data require hierarchical pooling}\DIFaddend .
+
+\section{Conclusions}\label{sec:conclusions}
+\DIFdelbegin \DIFdel{Standard DDM fitting methods treat trial sequences as independent and identically distributed ($iid$), an assumption routinely violated in naturalistic behavioral experiments where decisions are richly structured in time \citep{urai_structure_2025, vincent_recurrent_2018}}\DIFdelend \DIFaddbegin \DIFadd{When parameter variability and temporal dependence are unmodeled, standard errors and credible intervals from DDMs that treat trials as independent depend on unjustified assumptions and can be misleading, in particular tending to underestimate uncertainty \citep{urai_structure_2025, moens_recurrent_2018}}\DIFaddend . This paper \DIFdelbegin \DIFdel{introduces }\DIFdelend \DIFaddbegin \DIFadd{formalizes and evaluates }\DIFaddend a pseudo-MLE method that provides analytically tractable uncertainty quantification for DDM parameters while remaining valid under temporal dependence and unmodeled parameter variability, and extending to settings where parameters are explicitly modeled as functions of covariates.
+
+\subsubsection*{Theoretical Contributions}
+We establish that the pseudo-MLE converges to its pseudo-true coefficients and is asymptotically normal under strict stationarity and strong mixing. The key insight is that stationarity applies to the joint process of covariates and outcomes, not to the decision outcomes alone. By explicitly modeling structured nonstationarity --- such as session-level trends, circadian rhythms, and learning effects --- valid point estimates and uncertainties are recovered even in nonstationary examples, substantially broadening the scope of settings to which the method applies. The resulting sandwich-form covariance estimators \citep{newey_simple_1987, hansen_probability_2022} correct for the failure of the information matrix equality under possible misspecification, providing valid standard errors and confidence intervals even when the working model is an approximation of the true data-generating process.
+
+\subsubsection*{Simulation Results}
+Monte Carlo simulations confirm that under correct specification, with either constant or covariate-driven nonstationary parameters, point estimates are \DIFaddbegin \DIFadd{approximately }\DIFaddend unbiased and covariances are accurately recovered, consistent with prior DDM parameter recovery studies \citep{boehm_estimating_2018, matzke_psychological_2009}. \DIFdelbegin \DIFdel{Under misspecification induced by unmodeled trial-to-trial parameter variability, non-robust covariance estimators substantially underestimate standard errors, while robust estimators largely mitigate these biases}\DIFdelend \DIFaddbegin \DIFadd{With persistent unmodeled decision states, correcting marginal misspecification alone is insufficient. Autocorrelation-robust covariances reduce standard-error bias for drift rate and recover the negative correlation between boundary and drift rate estimates. In a realistic setting combining a trending boundary, pupil-linked drift, and persistent unmodeled states, posterior standard deviations from a seven-parameter DDM fitted by MCMC underestimate the standard errors of the state-dependent non-decision time and starting point by up to 88\% and 30\%, whereas autocorrelation-robust standard errors approach the true values with increasing sample size (within 6\% at $n=10{,}000$) at a small fraction of the computational cost}\DIFaddend . Robust covariance estimation is therefore advisable whenever misspecification cannot be ruled out, which \DIFdelbegin \DIFdel{\citet{urai_structure_2025} cautions }\DIFdelend is the norm in decision-making experiments \DIFaddbegin \DIFadd{\citep{urai_structure_2025, shevinsky_interaction_2019}}\DIFaddend .
+
+More broadly, \DIFdelbegin \DIFdel{explicitly modeling parameter variabilityvia covariates is preferable to absorbing it into unstructured noise parameters, which carry no temporally structured information and conflate distinct underlying sources such as arousal, choice history, and learning \citep{duffy_disentangling_2025, urai_structure_2025}. A notable example is }\DIFdelend \DIFaddbegin \DIFadd{when measured covariates explain parameter variability, modeling those relationships can reveal temporal structure that is lost when variability is treated solely as independent noise \citep{duffy_disentangling_2025, urai_structure_2025, roy_efficient_2018, roy_extracting_2021}. In }\DIFaddend the seven-parameter DDM, \DIFdelbegin \DIFdel{where trial-to-trial variability in boundary height $a$ }\DIFdelend \DIFaddbegin \DIFadd{across-trial variability is introduced in non-decision time $t_0$, drift rate $v$, }\DIFaddend and starting point $z$\DIFdelbegin \DIFdel{is difficult to disentangle, potentially leading to misattributed variability }\DIFdelend \DIFaddbegin \DIFadd{, while boundary height $a$ remains constant }\DIFaddend \citep{boehm_estimating_2018, lerche_model_2016, ratcliff_internal_2018}. Covariate modeling \DIFdelbegin \DIFdel{offers a more tractable alternative: by linking $a$ and $z$ separately to observed covariates, their respective sources of variability can be more cleanly separated}\DIFdelend \DIFaddbegin \DIFadd{allows boundary height and starting point to vary separately with observed predictors}\DIFaddend . More generally, when structured variability can be tied to observable quantities, covariate modeling converts a source of inferential noise into interpretable signal about how decision states change over time.
+
+\subsubsection*{Data Analysis Results}
+Applied to empirical data from a single rat performing a visual motion discrimination task \citep{reinagel_speed_2013}, the method revealed systematic multi-timescale structure in DDM parameters invisible to standard analyses. At the between-day timescale, increasing \DIFdelbegin \DIFdel{decision boundaries and }\DIFdelend drift rate coefficients across the first 35 days\DIFaddbegin \DIFadd{, and higher decision boundaries thereafter, }\DIFaddend could be a practice effect as often reported \DIFdelbegin \DIFdel{\citep{ashwood_mice_2022, mohammadi_identifying_2025, cochrane_multiple_2023}}\DIFdelend \DIFaddbegin \DIFadd{\citep{ashwood_mice_2022, mohammadi_identifying_2025, cochrane_multiple_2023, alister_diffusion_2026}}\DIFaddend . Notably, parameters continued to vary well beyond this initial period, suggesting that decision states change even in well-trained animals. Comparing Figure~\ref{fig:rat-ddm}A,C further shows that explicitly modeling within-day nonstationary trends \DIFdelbegin \DIFdel{did not materially change the }\DIFdelend \DIFaddbegin \DIFadd{yielded broadly similar }\DIFaddend between-day point estimates \DIFdelbegin \DIFdel{, but it did sharpen inference by reducing uncertainty; across parameters, standard errors were }\DIFdelend \DIFaddbegin \DIFadd{and interval widths. Standard errors were on average 1.35\% }\DIFaddend smaller when trial-in-day covariates were included. Within a day, decision boundaries and non-decision times increased \DIFdelbegin \DIFdel{monotonically as the rat became satiated and fatigued, while markedly }\DIFdelend \DIFaddbegin \DIFadd{overall, and drift rate coefficients declined, consistent with increasing satiety and fatigue. Markedly }\DIFaddend lower boundaries and faster responses in the first 20 trials might reflect heightened thirst at the start of the day. These findings show that even under mostly constant experimental conditions, DDM parameters varied substantially relative to their uncertainties, changes that cannot be inferred from point estimates alone and that methods ignoring trial order would attribute to noise. \DIFdelbegin \DIFdel{Persistent autocorrelations across trials and days further confirmed that sequential dependencies are present and should be accounted for in inference, consistent with history effects documented across rodent and primate decision making }\DIFdelend \DIFaddbegin \DIFadd{Short-lag autocorrelations in reaction times, boundary height, and starting point indicated remaining day-to-day dependence }\DIFaddend \citep{urai_choice_2019, busse_detection_2011, danskin_exponential_2023, frund_quantifying_2014, gao_sequential_2009}.
+
+\subsubsection*{Limitations and Future Directions}
+While misspecification-robust covariances reduce inferential errors, they cannot replace the explicit modeling of known sources of variability. For instance, history-dependent biases that drive sequential dependencies were not modeled here, as they were in \DIFdelbegin \DIFdel{\citep{nguyen_optimizing_2019, urai_choice_2019, braun_adaptive_2018, gupta_trial-history_2024}}\DIFdelend \DIFaddbegin \DIFadd{previous work \citep{nguyen_optimizing_2019, urai_choice_2019, braun_adaptive_2018, gupta_trial-history_2024, miletic_explaining_2025}}\DIFaddend . Methodologically, the large-sample theory underlying our pseudo-MLE approach requires that the joint process of covariates and outcomes be strictly stationary and strongly mixing. These conditions are difficult to verify in practice, although our application to rat decision making suggests that realistic within-day nonstationarity did not substantively distort the between-day point estimates in this example (Figure~\ref{fig:rat-ddm}A,C)\DIFdelbegin \DIFdel{; explicitly modeling it improved estimation precision}\DIFdelend \DIFaddbegin \DIFadd{. Explicitly modeling it yielded similar uncertainty estimates}\DIFaddend . Empirically, \DIFdelbegin \DIFdel{showing an application }\DIFdelend \DIFaddbegin \DIFadd{applying the method }\DIFaddend to a single rat under fixed stimulus conditions was meant as a demonstration, and the results presented are specific to this example and not expected to generalize across different rats or task designs. We analyzed example covariates by way of illustration of the method, but did not attempt to exhaust the many potentially explanatory covariates in this dataset. Finally, because the current method estimates fixed coefficients within each fitted window, it characterizes continuous parameter shifts but cannot capture the abrupt, discrete strategy switches that latent-state models are specifically designed to detect \DIFdelbegin \DIFdel{\citep{ashwood_mice_2022, mohammadi_identifying_2025, kucharsky_hidden_2021}}\DIFdelend \DIFaddbegin \DIFadd{\citep{ashwood_mice_2022, mohammadi_identifying_2025, kucharsky_hidden_2021, senne_state-dependent_2025}}\DIFaddend .
+
+Future work could address these limitations in three primary ways. First, history-dependent biases and species-specific traits \citep{nguyen_different_2022, shevinsky_interaction_2019, li_dynamic_2024, pagan_individual_2025} are better addressed by incorporating them as covariates into the underlying model. Extending the method to large, multi-subject datasets would then enable the comparison of changing decision dynamics across different subjects, timescales, and species \citep{asadpour_rodents_2024, danskin_exponential_2023, nguyen_different_2022}. Second, testing additional covariates derived from external behavioral metrics, such as pose tracking \citep{mathis_deeplabcut_2018} or arousal signals \citep{murphy_pupil-linked_2014}, would give richer insights into how physical context shapes evidence accumulation. Linking these physical signals directly to DDM parameters would further disentangle structured variability explained by observed covariates and \DIFdelbegin \DIFdel{residual }\DIFdelend \DIFaddbegin \DIFadd{unmodeled }\DIFaddend variability that requires robust inference. Finally, \DIFdelbegin \DIFdel{combining }\DIFdelend our pseudo-MLE approach \DIFaddbegin \DIFadd{could be combined }\DIFaddend with latent-state models\DIFdelbegin \DIFdel{would be a more comprehensive approach}\DIFdelend , such as hidden Markov models for discrete state switches \DIFdelbegin \DIFdel{\citep{ashwood_mice_2022, mohammadi_identifying_2025, kucharsky_hidden_2021}, or }\DIFdelend \DIFaddbegin \DIFadd{\citep{ashwood_mice_2022, mohammadi_identifying_2025, kucharsky_hidden_2021, senne_state-dependent_2025}, }\DIFaddend autoregressive processes for gradual drift \citep{urai_choice_2019, vloeberghs_bayesian_2025}, \DIFaddbegin \DIFadd{transition models that combine discrete switches with continuous drift \citep{schumacher_neural_2023, schumacher_validation_2025}, }\DIFaddend or reinforcement learning for history effects \DIFdelbegin \DIFdel{\citep{pedersen_drift_2017, fengler_beyond_2022}}\DIFdelend \DIFaddbegin \DIFadd{\citep{pedersen_drift_2017, fontanesi_reinforcement_2019, fengler_beyond_2022}}\DIFaddend . Together, these extensions could jointly account for structured nonstationarity, gradual parameter drift, and discrete state changes, more fully capturing the broad spectrum of temporal variability inherent in sequential decision making.
+
+In conclusion, this work establishes a methodological foundation for studying dynamic decision making in naturalistic settings, in theory and applications. By relaxing the standard assumptions of correct specification and trial independence, and by grounding stationarity in the joint process of covariates and outcomes rather than in decision outcomes alone, the pseudo-MLE method enables principled and computationally efficient inference about sequential decision making in naturalistic experiments.
+
+
+\section{Code and Data Availability}
+The Python source code for the methods described in this paper is publicly available on GitHub (\href{https://github.com/griegner/drift-diffusion}{https://github.com/griegner/drift-diffusion}). The data, scripts, and computational environment used to reproduce the results reported in this paper are publicly available on Code Ocean (\DIFdelbegin %DIFDELCMD < \href{https://doi.org/10.24433/CO.5868634.v1}{%%%
+\DIFdelend \DIFaddbegin \href{https://doi.org/10.24433/CO.5868634.v2}{\DIFaddend https://doi.org/10.24433/CO.5868634.\DIFdelbegin \DIFdel{v1}\DIFdelend \DIFaddbegin \DIFadd{v2}\DIFaddend }).
+\DIFaddbegin
+
+\section{\DIFadd{Acknowledgements}}
+\DIFadd{We would like to thank Mikio Aoi (University of California, San Diego) for helpful feedback on the manuscript. This work was supported by the National Institutes of Health (NIH) BRAIN Initiative grant 1R34NS132037-01.
+}
+
+\newpage
+\DIFaddend
+
+% references
+\bigskip
+\begin{thebibliography}{}
+
+\bibitem[Alister \& Evans, 2026]{alister_diffusion_2026}\begingroup\color{blue}
+Alister, M. \& Evans, N.~J. (2026).
+\newblock A diffusion-based framework for modeling systematic, time-varying
+  cognitive processes.
+\newblock {\em Psychological Review}.
+\newblock \url{https://doi.org/10.1037/rev0000609}
+\par\endgroup
+
+\bibitem[Asadpour et~al., 2024]{asadpour_rodents_2024}
+Asadpour, A., Tan, H., Lenfesty, B., \& Wong-Lin, K. (2024).
+\newblock Of {Rodents} and {Primates}: {Time}-{Variant} {Gain} in
+  {Drift}–{Diffusion} {Decision} {Models}.
+\newblock {\em Computational Brain \& Behavior}, 7(2), 195--206.
+\newblock \url{https://doi.org/10.1007/s42113-023-00194-1}
+
+\bibitem[Ashwood et~al., 2022]{ashwood_mice_2022}
+Ashwood, Z.~C., Roy, N.~A., Stone, I.~R., {The International Brain Laboratory},
+  Urai, A.~E., Churchland, A.~K., Pouget, A., \& Pillow, J.~W. (2022).
+\newblock Mice alternate between discrete strategies during perceptual
+  decision-making.
+\newblock {\em Nature Neuroscience}, 25(2), 201--212.
+\newblock \url{https://doi.org/10.1038/s41593-021-01007-z}
+
+\bibitem[Boehm et~al., 2018]{boehm_estimating_2018}
+Boehm, U., Annis, J., Frank, M.~J., Hawkins, G.~E., Heathcote, A., Kellen, D.,
+  Krypotos, A.-M., Lerche, V., Logan, G.~D., Palmeri, T.~J., van Ravenzwaaij,
+  D., Servant, M., Singmann, H., Starns, J.~J., Voss, A., Wiecki, T.~V.,
+  Matzke, D., \& Wagenmakers, E.-J. (2018).
+\newblock Estimating across-trial variability parameters of the {Diffusion}
+  {Decision} {Model}: {Expert} advice and recommendations.
+\newblock {\em Journal of Mathematical Psychology}, 87, 46--75.
+
+\bibitem[Bogacz et~al., 2006]{bogacz_physics_2006}
+Bogacz, R., Brown, E., Moehlis, J., Holmes, P., \& Cohen, J.~D. (2006).
+\newblock The physics of optimal decision making: {A} formal analysis of models
+  of performance in two-alternative forced-choice tasks.
+\newblock {\em Psychological Review}, 113(4), 700--765.
+\newblock \url{https://doi.org/10.1037/0033-295X.113.4.700}
+
+\bibitem[Braun et~al., 2018]{braun_adaptive_2018}
+Braun, A., Urai, A.~E., \& Donner, T.~H. (2018).
+\newblock Adaptive {History} {Biases} {Result} from {Confidence}-{Weighted}
+  {Accumulation} of past {Choices}.
+\newblock {\em The Journal of Neuroscience}, 38(10), 2418--2429.
+\newblock \url{https://doi.org/10.1523/JNEUROSCI.2189-17.2017}
+
+\bibitem[Busse et~al., 2011]{busse_detection_2011}
+Busse, L., Ayaz, A., Dhruv, N.~T., Katzner, S., Saleem, A.~B., Schölvinck,
+  M.~L., Zaharia, A.~D., \& Carandini, M. (2011).
+\newblock The {Detection} of {Visual} {Contrast} in the {Behaving} {Mouse}.
+\newblock {\em The Journal of Neuroscience}, 31(31), 11351--11361.
+\newblock \url{https://doi.org/10.1523/JNEUROSCI.6689-10.2011}
+
+\bibitem[Cochrane et~al., 2023]{cochrane_multiple_2023}
+Cochrane, A., Sims, C.~R., Bejjanki, V.~R., Green, C.~S., \& Bavelier, D.
+  (2023).
+\newblock Multiple timescales of learning indicated by changes in
+  evidence-accumulation processes during perceptual decision-making.
+\newblock {\em npj Science of Learning}, 8(1), 19.
+\newblock \url{https://doi.org/10.1038/s41539-023-00168-9}
+
+\bibitem[Danskin et~al., 2023]{danskin_exponential_2023}
+Danskin, B.~P., Hattori, R., Zhang, Y.~E., Babic, Z., Aoi, M., \& Komiyama, T.
+  (2023).
+\newblock Exponential history integration with diverse temporal scales in
+  retrosplenial cortex supports hyperbolic behavior.
+\newblock {\em Science Advances}, 9(48), eadj4897.
+\newblock \url{https://doi.org/10.1126/sciadv.adj4897}
+
+\bibitem[Deakin et~al., 2024]{deakin_support_2024}
+Deakin, J., Schofield, A., \& Heinke, D. (2024).
+\newblock Support for the {Time}-{Varying} {Drift} {Rate} {Model} of
+  {Perceptual} {Discrimination} in {Dynamic} and {Static} {Noise} {Using}
+  {Bayesian} {Model}-{Fitting} {Methodology}.
+\newblock {\em Entropy}, 26(8), 642.
+\newblock \url{https://doi.org/10.3390/e26080642}
+
+\bibitem[Drugowitsch et~al., 2012]{drugowitsch_cost_2012}
+Drugowitsch, J., Moreno-Bote, R., Churchland, A.~K., Shadlen, M.~N., \& Pouget,
+  A. (2012).
+\newblock The {Cost} of {Accumulating} {Evidence} in {Perceptual} {Decision}
+  {Making}.
+\newblock {\em The Journal of Neuroscience}, 32(11), 3612--3628.
+\newblock \url{https://doi.org/10.1523/JNEUROSCI.4010-11.2012}
+
+\bibitem[Duffy et~al., 2025]{duffy_disentangling_2025}
+Duffy, J.~S., Bellgrove, M.~A., Murphy, P.~R., \& O’Connell, R.~G. (2025).
+\newblock Disentangling sources of variability in decision-making.
+\newblock {\em Nature Reviews Neuroscience}, 26(5), 247--262.
+\newblock \url{https://doi.org/10.1038/s41583-025-00916-3}
+
+\bibitem[Feller, 1968]{feller_introduction_1968}
+Feller, W. (1968).
+\newblock {\em An introduction to probability theory and its applications}
+  (third ed. rev ed.).
+\newblock Wiley series in probability and mathematical statistics. J. Wiley.
+
+\bibitem[Fengler et~al., 2022]{fengler_beyond_2022}
+Fengler, A., Bera, K., Pedersen, M.~L., \& Frank, M.~J. (2022).
+\newblock Beyond drift diffusion models: fitting a broad class of decision and
+  reinforcement learning models with {HDDM}.
+\newblock {\em Journal of Cognitive Neuroscience}, 34(10), 1780--1805.
+\newblock \url{https://doi.org/10.1162/jocn_a_01902}
+
+\bibitem[Fengler et~al., 2021]{fengler_likelihood_2021}
+Fengler, A., Govindarajan, L.~N., Chen, T., \& Frank, M.~J. (2021).
+\newblock Likelihood approximation networks ({LANs}) for fast inference of
+  simulation models in cognitive neuroscience.
+\newblock {\em eLife}, 10, e65074.
+\newblock \url{https://doi.org/10.7554/eLife.65074}
+
+\bibitem[Fengler et~al., 2026]{fengler_hssm_2026}
+Fengler, A., Xu, Y., Bera, K., \& Frank, M. (2026).
+\newblock {HSSM}: {A} generalized toolbox for hierarchical bayesian estimation
+  of computational models in cognitive neuroscience.
+\newblock {\em In Preparation}.
+
+\bibitem[Fontanesi et~al., 2019]{fontanesi_reinforcement_2019}\begingroup\color{blue}
+Fontanesi, L., Gluth, S., Spektor, M.~S., \& Rieskamp, J. (2019).
+\newblock A reinforcement learning diffusion decision model for value-based
+  decisions.
+\newblock {\em Psychonomic Bulletin \& Review}, 26(4), 1099--1121.
+\newblock \url{https://doi.org/10.3758/s13423-018-1554-2}
+\par\endgroup
+
+\bibitem[Frund et~al., 2014]{frund_quantifying_2014}
+Frund, I., Wichmann, F.~A., \& Macke, J.~H. (2014).
+\newblock Quantifying the effect of intertrial dependence on perceptual
+  decisions.
+\newblock {\em Journal of Vision}, 14(7), 9--9.
+\newblock \url{https://doi.org/10.1167/14.7.9}
+
+\bibitem[Gao et~al., 2009]{gao_sequential_2009}
+Gao, J., Wong-Lin, K., Holmes, P., Simen, P., \& Cohen, J.~D. (2009).
+\newblock Sequential {Effects} in {Two}-{Choice} {Reaction} {Time} {Tasks}:
+  {Decomposition} and {Synthesis} of {Mechanisms}.
+\newblock {\em Neural Computation}, 21(9), 2407--2436.
+\newblock \url{https://doi.org/10.1162/neco.2009.09-08-866}
+
+\bibitem[Gunawan et~al., 2022]{gunawan_time-evolving_2022}
+Gunawan, D., Hawkins, G.~E., Kohn, R., Tran, M.-N., \& Brown, S.~D. (2022).
+\newblock Time-evolving psychological processes over repeated decisions.
+\newblock {\em Psychological Review}, 129(3), 438--456.
+\newblock \url{https://doi.org/10.1037/rev0000351}
+
+\bibitem[Gupta et~al., 2024]{gupta_trial-history_2024}
+Gupta, D., DePasquale, B., Kopec, C.~D., \& Brody, C.~D. (2024).
+\newblock Trial-history biases in evidence accumulation can give rise to
+  apparent lapses in decision-making.
+\newblock {\em Nature Communications}, 15(1), 662.
+\newblock \url{https://doi.org/10.1038/s41467-024-44880-5}
+
+\bibitem[Hansen, 2022a]{hansen_econometrics_2022}
+Hansen, B.~E. (2022a).
+\newblock {\em Econometrics}.
+\newblock Princeton University Press.
+
+\bibitem[Hansen, 2022b]{hansen_probability_2022}
+Hansen, B.~E. (2022b).
+\newblock {\em Probability and statistics for economists}.
+\newblock Princeton University Press.
+
+\bibitem[Hato et~al., 2025]{hato_levy_2025}
+Hato, T., Schumacher, L., Radev, S.~T., \& Voss, A. (2025).
+\newblock Lévy {Versus} {Wiener}: {Assessing} the {Effects} of {Model}
+  {Misspecification} on {Diffusion} {Model} {Parameters}.
+\newblock {\em Computational Brain \& Behavior}.
+\newblock \url{https://doi.org/10.1007/s42113-025-00248-6}
+
+\bibitem[Kucharský et~al., 2021]{kucharsky_hidden_2021}
+Kucharský, S., Tran, N.-H., Veldkamp, K., Raijmakers, M., \& Visser, I.
+  (2021).
+\newblock Hidden {Markov} {Models} of {Evidence} {Accumulation} in {Speeded}
+  {Decision} {Tasks}.
+\newblock {\em Computational Brain \& Behavior}, 4(4), 416--441.
+\newblock \url{https://doi.org/10.1007/s42113-021-00115-0}
+
+\bibitem[Lerche \& Voss, 2016]{lerche_model_2016}
+Lerche, V. \& Voss, A. (2016).
+\newblock Model {Complexity} in {Diffusion} {Modeling}: {Benefits} of {Making}
+  the {Model} {More} {Parsimonious}.
+\newblock {\em Frontiers in Psychology}, 7.
+\newblock \url{https://doi.org/10.3389/fpsyg.2016.01324}
+
+\bibitem[Lerche et~al., 2017]{lerche_how_2017}
+Lerche, V., Voss, A., \& Nagler, M. (2017).
+\newblock How many trials are required for parameter estimation in diffusion
+  modeling? {A} comparison of different optimization criteria.
+\newblock {\em Behavior Research Methods}, 49(2), 513--537.
+\newblock \url{https://doi.org/10.3758/s13428-016-0740-2}
+
+\bibitem[Li et~al., 2024]{li_dynamic_2024}
+Li, J.-J., Shi, C., Li, L., \& Collins, A.~G. (2024).
+\newblock Dynamic noise estimation: {A} generalized method for modeling noise
+  fluctuations in decision-making.
+\newblock {\em Journal of Mathematical Psychology}, 119, 102842.
+\newblock \url{https://doi.org/10.1016/j.jmp.2024.102842}
+
+\bibitem[Maclaurin et~al., 2015]{maclaurin_autograd_2015}
+Maclaurin, D., Duvenaud, D., \& Adams, R.~P. (2015).
+\newblock Autograd: {Effortless} {Gradients} in {Numpy}.
+\newblock {\em ICML 2015 AutoML Workshop}, 238, 5.
+
+\bibitem[Maggi et~al., 2024]{maggi_tracking_2024}
+Maggi, S., Hock, R.~M., O'Neill, M., Buckley, M., Moran, P.~M., Bast, T., Sami,
+  M., \& Humphries, M.~D. (2024).
+\newblock Tracking subjects’ strategies in behavioural choice experiments at
+  trial resolution.
+\newblock {\em eLife}, 13, e86491.
+\newblock \url{https://doi.org/10.7554/eLife.86491}
+
+\bibitem[Mathis et~al., 2018]{mathis_deeplabcut_2018}
+Mathis, A., Mamidanna, P., Cury, K.~M., Abe, T., Murthy, V.~N., Mathis, M.~W.,
+  \& Bethge, M. (2018).
+\newblock {DeepLabCut}: markerless pose estimation of user-defined body parts
+  with deep learning.
+\newblock {\em Nature Neuroscience}, 21(9), 1281--1289.
+\newblock \url{https://doi.org/10.1038/s41593-018-0209-y}
+
+\bibitem[Matzke \& Wagenmakers, 2009]{matzke_psychological_2009}
+Matzke, D. \& Wagenmakers, E.-J. (2009).
+\newblock Psychological interpretation of the ex-{Gaussian} and shifted {Wald}
+  parameters: {A} diffusion model analysis.
+\newblock {\em Psychonomic Bulletin \& Review}, 16(5), 798--817.
+\newblock \url{https://doi.org/10.3758/PBR.16.5.798}
+
+\bibitem[Miletić et~al., 2025]{miletic_explaining_2025}\begingroup\color{blue}
+Miletić, S., Stevenson, N., Eidels, A., Matzke, D., Forstmann, B.~U., \&
+  Heathcote, A. (2025).
+\newblock Explaining multiscale choice dynamics.
+\newblock {\em Psychological Review}.
+\newblock \url{https://doi.org/10.1037/rev0000581}
+\par\endgroup
+
+\bibitem[Moens \& Zenon, 2018]{moens_recurrent_2018}\begingroup\color{blue}
+Moens, V. \& Zenon, A. (2018).
+\newblock Recurrent {Auto}-{Encoding} {Drift} {Diffusion} {Model}.
+\newblock {\em bioRxiv}.
+\newblock \url{https://doi.org/10.1101/220517}
+\par\endgroup
+
+\bibitem[Mohammadi et~al., 2025]{mohammadi_identifying_2025}
+Mohammadi, Z., Ashwood, Z.~C., {The International Brain Laboratory}, \& Pillow,
+  J.~W. (2025).
+\newblock Identifying the factors governing internal state switches during
+  nonstationary sensory decision-making.
+\newblock {\em Nature Communications}, 16(1), 11684.
+\newblock \url{https://doi.org/10.1038/s41467-025-66738-0}
+
+\bibitem[Murphy et~al., 2014]{murphy_pupil-linked_2014}
+Murphy, P.~R., Vandekerckhove, J., \& Nieuwenhuis, S. (2014).
+\newblock Pupil-{Linked} {Arousal} {Determines} {Variability} in {Perceptual}
+  {Decision} {Making}.
+\newblock {\em PLoS Computational Biology}, 10(9), e1003854.
+\newblock \url{https://doi.org/10.1371/journal.pcbi.1003854}
+
+\bibitem[Myers et~al., 2022]{myers_practical_2022}
+Myers, C.~E., Interian, A., \& Moustafa, A.~A. (2022).
+\newblock A practical introduction to using the drift diffusion model of
+  decision-making in cognitive psychology, neuroscience, and health sciences.
+\newblock {\em Frontiers in Psychology}.
+
+\bibitem[Navarro \& Fuss, 2009]{navarro_fast_2009}
+Navarro, D.~J. \& Fuss, I.~G. (2009).
+\newblock Fast and accurate calculations for first-passage times in {Wiener}
+  diffusion models.
+\newblock {\em Journal of Mathematical Psychology}, 53(4), 222--230.
+\newblock \url{https://doi.org/10.1016/j.jmp.2009.02.003}
+
+\bibitem[Newey \& West, 1987]{newey_simple_1987}
+Newey, W. \& West, K. (1987).
+\newblock A simple, positive semi-definite, heteroskedasticity and
+  autocorrelationconsistent covariance matrix.
+\newblock {\em Econometrica}, 55(3), 703--08.
+
+\bibitem[Nguyen et~al., 2019]{nguyen_optimizing_2019}
+Nguyen, K.~P., Josić, K., \& Kilpatrick, Z.~P. (2019).
+\newblock Optimizing sequential decisions in the drift–diffusion model.
+\newblock {\em Journal of Mathematical Psychology}, 88, 32--47.
+\newblock \url{https://doi.org/10.1016/j.jmp.2018.11.001}
+
+\bibitem[Nguyen \& Reinagel, 2022]{nguyen_different_2022}
+Nguyen, Q.~N. \& Reinagel, P. (2022).
+\newblock Different {Forms} of {Variability} {Could} {Explain} a {Difference}
+  {Between} {Human} and {Rat} {Decision} {Making}.
+\newblock {\em Frontiers in Neuroscience}, 16, 794681.
+\newblock \url{https://doi.org/10.3389/fnins.2022.794681}
+
+\bibitem[Pagan et~al., 2025]{pagan_individual_2025}
+Pagan, M., Tang, V.~D., Aoi, M.~C., Pillow, J.~W., Mante, V., Sussillo, D., \&
+  Brody, C.~D. (2025).
+\newblock Individual variability of neural computations underlying flexible
+  decisions.
+\newblock {\em Nature}, 639(8054), 421--429.
+\newblock \url{https://doi.org/10.1038/s41586-024-08433-6}
+
+\bibitem[Pedersen et~al., 2017]{pedersen_drift_2017}
+Pedersen, M.~L., Frank, M.~J., \& Biele, G. (2017).
+\newblock The drift diffusion model as the choice rule in reinforcement
+  learning.
+\newblock {\em Psychonomic Bulletin \& Review}, 24(4), 1234--1251.
+\newblock \url{https://doi.org/10.3758/s13423-016-1199-y}
+
+\bibitem[Perquin et~al., 2024]{perquin_variance_2024}
+Perquin, M.~N., Heed, T., \& Kayser, C. (2024).
+\newblock Variance (un)explained: {Experimental} conditions and temporal
+  dependencies explain similarly small proportions of reaction time variability
+  in linear models of perceptual and cognitive tasks.
+\newblock {\em Journal of Experimental Psychology: General}, 153(12),
+  3107--3129.
+\newblock \url{https://doi.org/10.1037/xge0001630}
+
+\bibitem[Perquin et~al., 2023]{perquin_temporal_2023}
+Perquin, M.~N., Van~Vugt, M.~K., Hedge, C., \& Bompas, A. (2023).
+\newblock Temporal {Structure} in {Sensorimotor} {Variability}: {A} {Stable}
+  {Trait}, {But} {What} {For}?
+\newblock {\em Computational Brain \& Behavior}, 6(3), 400--437.
+\newblock \url{https://doi.org/10.1007/s42113-022-00162-1}
+
+\bibitem[Ratcliff, 1978]{ratcliff_theory_1978}
+Ratcliff, R. (1978).
+\newblock A {Theory} of {Memory} {Retrieval}.
+\newblock {\em Psychological Review}, 85(2).
+
+\bibitem[Ratcliff, 2013]{ratcliff_parameter_2013}
+Ratcliff, R. (2013).
+\newblock Parameter variability and distributional assumptions in the diffusion
+  model.
+\newblock {\em Psychological Review}, 120(1), 281--292.
+\newblock \url{https://doi.org/10.1037/a0030775}
+
+\bibitem[Ratcliff \& Childers, 2015]{ratcliff_individual_2015}
+Ratcliff, R. \& Childers, R. (2015).
+\newblock Individual differences and fitting methods for the two-choice
+  diffusion model of decision making.
+\newblock {\em Decision}, 2(4), 237--279.
+\newblock \url{https://doi.org/10.1037/dec0000030}
+
+\bibitem[Ratcliff \& McKoon, 2008]{ratcliff_diffusion_2008}\begingroup\color{blue}
+Ratcliff, R. \& McKoon, G. (2008).
+\newblock The {Diffusion} {Decision} {Model}: {Theory} and {Data} for
+  {Two}-{Choice} {Decision} {Tasks}.
+\newblock {\em Neural Computation}, 20(4), 873--922.
+\newblock \url{https://doi.org/10.1162/neco.2008.12-06-420}
+\par\endgroup
+
+\bibitem[Ratcliff \& Rouder, 1998]{ratcliff_modeling_1998}
+Ratcliff, R. \& Rouder, J.~N. (1998).
+\newblock Modeling {Response} {Times} for {Two}-{Choice} {Decisions}.
+\newblock {\em Psychological Science}, 9(5), 347--356.
+\newblock \url{https://doi.org/10.1111/1467-9280.00067}
+
+\bibitem[Ratcliff et~al., 2016]{ratcliff_diffusion_2016}\begingroup\color{blue}
+Ratcliff, R., Smith, P.~L., Brown, S.~D., \& McKoon, G. (2016).
+\newblock Diffusion {Decision} {Model}: {Current} {Issues} and {History}.
+\newblock {\em Trends in Cognitive Sciences}, 20(4), 260--281.
+\newblock \url{https://doi.org/10.1016/j.tics.2016.01.007}
+\par\endgroup
+
+\bibitem[Ratcliff \& Tuerlinckx, 2002]{ratcliff_estimating_2002}
+Ratcliff, R. \& Tuerlinckx, F. (2002).
+\newblock Estimating parameters of the diffusion model: {Approaches} to dealing
+  with contaminant reaction times and parameter variability.
+\newblock {\em Psychonomic Bulletin \& Review}, 9(3), 438--481.
+\newblock \url{https://doi.org/10.3758/BF03196302}
+
+\bibitem[Ratcliff et~al., 2018]{ratcliff_internal_2018}
+Ratcliff, R., Voskuilen, C., \& McKoon, G. (2018).
+\newblock Internal and external sources of variability in perceptual
+  decision-making.
+\newblock {\em Psychological Review}, 125(1), 33--46.
+\newblock \url{https://doi.org/10.1037/rev0000080}
+
+\bibitem[Reinagel, 2013]{reinagel_speed_2013}
+Reinagel, P. (2013).
+\newblock Speed and {Accuracy} of {Visual} {Motion} {Discrimination} by {Rats}.
+\newblock {\em PLoS ONE}, 8(6), e68505.
+\newblock \url{https://doi.org/10.1371/journal.pone.0068505}
+
+\bibitem[Reinagel, 2026]{reinagel_rat_2026}\begingroup\color{blue}
+Reinagel, P. (2026).
+\newblock {\em Rat visual perceptual decision making: {A} 100-day longitudinal
+  behavioral time series}.
+\newblock \url{https://doi.org/10.5061/dryad.hhmgqnkxb}
+\par\endgroup
+
+\bibitem[Roitman \& Shadlen, 2002]{roitman_response_2002}\begingroup\color{blue}
+Roitman, J.~D. \& Shadlen, M.~N. (2002).
+\newblock Response of {Neurons} in the {Lateral} {Intraparietal} {Area} during
+  a {Combined} {Visual} {Discrimination} {Reaction} {Time} {Task}.
+\newblock {\em The Journal of Neuroscience}, 22(21), 9475--9489.
+\newblock \url{https://doi.org/10.1523/JNEUROSCI.22-21-09475.2002}
+\par\endgroup
+
+\bibitem[Roy et~al., 2018]{roy_efficient_2018}\begingroup\color{blue}
+Roy, N.~A., Bak, J.~H., Akrami, A., Brody, C.~D., \& Pillow, J.~W. (2018).
+\newblock Efficient inference for time-varying behavior during learning.
+\newblock {\em Advances in Neural Information Processing Systems}, 31,
+  5695--5705.
+\par\endgroup
+
+\bibitem[Roy et~al., 2021]{roy_extracting_2021}
+Roy, N.~A., Bak, J.~H., Akrami, A., Brody, C.~D., \& Pillow, J.~W. (2021).
+\newblock Extracting the dynamics of behavior in sensory decision-making
+  experiments.
+\newblock {\em Neuron}, 109(4), 597--610.e6.
+\newblock \url{https://doi.org/10.1016/j.neuron.2020.12.004}
+
+\bibitem[Schumacher et~al., 2023]{schumacher_neural_2023}\begingroup\color{blue}
+Schumacher, L., Bürkner, P.-C., Voss, A., Köthe, U., \& Radev, S.~T. (2023).
+\newblock Neural superstatistics for {Bayesian} estimation of dynamic cognitive
+  models.
+\newblock {\em Scientific Reports}, 13(1), 13778.
+\newblock \url{https://doi.org/10.1038/s41598-023-40278-3}
+\par\endgroup
+
+\bibitem[Schumacher et~al., 2025]{schumacher_validation_2025}
+Schumacher, L., Schnuerch, M., Voss, A., \& Radev, S.~T. (2025).
+\newblock Validation and {Comparison} of {Non}-stationary {Cognitive} {Models}:
+  {A} {Diffusion} {Model} {Application}.
+\newblock {\em Computational Brain \& Behavior}, 8(2), 191--210.
+\newblock \url{https://doi.org/10.1007/s42113-024-00218-4}
+
+\bibitem[Senne et~al., 2025]{senne_state-dependent_2025}\begingroup\color{blue}
+Senne, R.~A., Delgado-Sallent, C., Ramirez, S., Scott, B.~B., \& DePasquale, B.
+  (2025).
+\newblock {\em A {State}-{Dependent} {Drift} {Diffusion} {Model} {Reveals}
+  {Mice} {Actively} {Explore} {A} {Speed}–{Accuracy} {Continuum} {During}
+  {Decision}-{Making}}.
+\newblock \url{https://doi.org/10.1101/2025.06.02.657156}
+\par\endgroup
+
+\bibitem[Shaby, 2014]{shaby_open-faced_2014}\begingroup\color{blue}
+Shaby, B.~A. (2014).
+\newblock The open-faced sandwich adjustment for {MCMC} using estimating
+  functions.
+\newblock {\em Journal of Computational and Graphical Statistics}, 23(3),
+  853--876.
+\newblock \url{https://doi.org/10.1080/10618600.2013.842174}
+\par\endgroup
+
+\bibitem[Shadlen et~al., 2006]{shadlen_speed_2006}
+Shadlen, M.~N., Churchland, A.~K., \& Yang, T. (2006).
+\newblock The {Speed} and {Accuracy} of a {Simple} {Perceptual} {Decision}: {A}
+  {Mathematical} {Primer}.
+\newblock {\em Bayesian brain: Probabilistic approaches to neural coding},
+  209--237.
+
+\bibitem[Shadlen \& Newsome, 2001]{shadlen_neural_2001}
+Shadlen, M.~N. \& Newsome, W.~T. (2001).
+\newblock Neural {Basis} of a {Perceptual} {Decision} in the {Parietal}
+  {Cortex} ({Area} {LIP}) of the {Rhesus} {Monkey}.
+\newblock {\em Journal of Neurophysiology}, 86(4), 1916--1936.
+\newblock \url{https://doi.org/10.1152/jn.2001.86.4.1916}
+
+\bibitem[Shevinsky \& Reinagel, 2019]{shevinsky_interaction_2019}
+Shevinsky, C.~A. \& Reinagel, P. (2019).
+\newblock The {Interaction} {Between} {Elapsed} {Time} and {Decision}
+  {Accuracy} {Differs} {Between} {Humans} and {Rats}.
+\newblock {\em Frontiers in Neuroscience}, 13, 1211.
+\newblock \url{https://doi.org/10.3389/fnins.2019.01211}
+
+\bibitem[Shinn et~al., 2020]{shinn_flexible_2020}
+Shinn, M., Lam, N.~H., \& Murray, J.~D. (2020).
+\newblock A flexible framework for simulating and fitting generalized
+  drift-diffusion models.
+\newblock {\em eLife}, 9, e56938.
+\newblock \url{https://doi.org/10.7554/eLife.56938}
+
+\bibitem[Steihaug, 1983]{steihaug_conjugate_1983}
+Steihaug, T. (1983).
+\newblock The {Conjugate} {Gradient} {Method} and {Trust} {Regions} in {Large}
+  {Scale} {Optimization}.
+\newblock {\em SIAM Journal on Numerical Analysis}, 20(3), 626--637.
+\newblock \url{https://doi.org/10.1137/0720042}
+
+\bibitem[Steinemann et~al., 2024]{steinemann_direct_2024}
+Steinemann, N., Stine, G.~M., Trautmann, E., Zylberberg, A., Wolpert, D.~M., \&
+  Shadlen, M.~N. (2024).
+\newblock Direct observation of the neural computations underlying a single
+  decision.
+\newblock {\em eLife}, 12, RP90859.
+\newblock \url{https://doi.org/10.7554/eLife.90859}
+
+\bibitem[Stone, 1960]{stone_models_1960}
+Stone, M. (1960).
+\newblock Models for {Choice}-{Reaction} {Time}.
+\newblock {\em Psychometrika}, 25(3), 251--260.
+\newblock \url{https://doi.org/10.1007/BF02289729}
+
+\bibitem[Treviño et~al., 2022]{trevino_response_2022}
+Treviño, M., Medina-Coss Y~León, R., \& Lezama, E. (2022).
+\newblock Response {Time} {Distributions} and the {Accumulation} of {Visual}
+  {Evidence} in {Freely} {Moving} {Mice}.
+\newblock {\em Neuroscience}, 501, 25--41.
+\newblock \url{https://doi.org/10.1016/j.neuroscience.2022.08.015}
+
+\bibitem[Urai, 2025]{urai_structure_2025}
+Urai, A.~E. (2025).
+\newblock Structure uncovered: understanding temporal variability in perceptual
+  decision-making.
+\newblock {\em Trends in Cognitive Sciences}, S1364661325001494.
+\newblock \url{https://doi.org/10.1016/j.tics.2025.06.003}
+
+\bibitem[Urai et~al., 2019]{urai_choice_2019}
+Urai, A.~E., De~Gee, J.~W., Tsetsos, K., \& Donner, T.~H. (2019).
+\newblock Choice history biases subsequent evidence accumulation.
+\newblock {\em eLife}, 8, e46331.
+\newblock \url{https://doi.org/10.7554/eLife.46331}
+
+\bibitem[van~der Vaart, 1998]{van_der_vaart_asymptotic_1998}
+van~der Vaart, A. (1998).
+\newblock {\em Asymptotic {Statistics}} (1 ed.).
+\newblock Cambridge University Press.
+\newblock \url{https://doi.org/10.1017/CBO9780511802256}
+
+\bibitem[Van~Ravenzwaaij \& Oberauer, 2009]{van_ravenzwaaij_how_2009}
+Van~Ravenzwaaij, D. \& Oberauer, K. (2009).
+\newblock How to use the diffusion model: {Parameter} recovery of three
+  methods: {EZ}, fast-dm, and {DMAT}.
+\newblock {\em Journal of Mathematical Psychology}, 53(6), 463--473.
+\newblock \url{https://doi.org/10.1016/j.jmp.2009.09.004}
+
+\bibitem[Vincent \& Alexandre, 2018]{vincent_recurrent_2018}\begingroup\color{red}
+Vincent, M. \& Alexandre, Z. (2018).
+\newblock Recurrent {Auto}-{Encoding} {Drift} {Diffusion} {Model}.
+\newblock {\em bioRxiv}.
+\newblock \url{https://doi.org/10.1101/220517}
+\par\endgroup
+
+\bibitem[Virtanen et~al., 2020]{virtanen_scipy_2020}
+Virtanen, P., Gommers, R., Oliphant, T.~E., Haberland, M., Reddy, T.,
+  Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., \& Bright, J.
+  (2020).
+\newblock {SciPy} 1.0: fundamental algorithms for scientific computing in
+  {Python}.
+\newblock {\em Nature Methods}, 17(3), 261--272.
+\newblock \url{https://doi.org/10.1038/s41592-019-0686-2}
+
+\bibitem[Vloeberghs et~al., 2025]{vloeberghs_bayesian_2025}
+Vloeberghs, R., Urai, A.~E., Desender, K., \& Linderman, S.~W. (2025).
+\newblock A {Bayesian} hierarchical model of trial-to-trial fluctuations in
+  decision criterion.
+\newblock {\em PLOS Computational Biology}, 21(7), e1013291.
+\newblock \url{https://doi.org/10.1371/journal.pcbi.1013291}
+
+\bibitem[Voss et~al., 2019]{voss_sequential_2019}
+Voss, A., Lerche, V., Mertens, U., \& Voss, J. (2019).
+\newblock Sequential sampling models with variable boundaries and non-normal
+  noise: {A} comparison of six models.
+\newblock {\em Psychonomic Bulletin \& Review}, 26(3), 813--832.
+\newblock \url{https://doi.org/10.3758/s13423-018-1560-4}
+
+\bibitem[White, 1982]{white_maximum_1982}
+White, H. (1982).
+\newblock Maximum {Likelihood} {Estimation} of {Misspecified} {Models}.
+\newblock {\em Econometrica}, 50(1), 1.
+\newblock \url{https://doi.org/10.2307/1912526}
+
+\bibitem[Wiecki et~al., 2013]{wiecki_hddm_2013}
+Wiecki, T.~V., Sofer, I., \& Frank, M.~J. (2013).
+\newblock {HDDM}: {Hierarchical} {Bayesian} estimation of the
+  {Drift}-{Diffusion} {Model} in {Python}.
+\newblock {\em Frontiers in Neuroinformatics}, 7.
+\newblock \url{https://doi.org/10.3389/fninf.2013.00014}
+
+\end{thebibliography}
+
+\end{document}
