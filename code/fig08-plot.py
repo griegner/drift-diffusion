@@ -104,12 +104,8 @@ def plot_runtime(ax, records, runtime_records, machines, per_n, stuck=3):
             "slope_s_per_1000_trials": 1000 * slope,
             "per_n": {
                 int(s): {
-                    "fits": int(np.sum(n == s)),
-                    "kept": int(np.sum(kept & (n == s))),
                     "outlier_pct": 100 * outlier[n == s].mean(),
-                    "excluded_pct": 100 * (~kept[n == s]).mean(),
                     "mean_kept_s": mean,
-                    "mean_all_s": seconds[n == s].mean(),
                 }
                 for s, mean in zip(sizes, means)
             },
@@ -234,8 +230,6 @@ def main(args):
     quantities = ["a_bar", "t0_bar", "abs_v_bar", "z_bar"]
     metrics = {
         "b": args.b,
-        "runtime_b": args.runtime_b,
-        "runtime_machines": args.runtime_machines,
         "mcmc_converged": {  # valid of all saved (non-reference) MCMC fits per n
             n: {
                 "valid": len(valid_fits(records, n, "mcmc")),
