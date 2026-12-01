@@ -24,12 +24,12 @@ The main changes in the manuscript are:
 \begin{itemize}
     \item A revised introduction that credits existing covariate, latent-state, and learning approaches, states our contribution relative to them, and outlines how the sandwich correction could extend to Bayesian methods (Sections~1.4--1.5).
     \item A revised simulation in which non-decision time, drift magnitude, and starting point switch jointly between persistent behavioral states, better illustrating unmodeled temporally correlated variability (Section~3, Figure~4).
-    \item A demonstration that a covariate-dependent four-parameter DDM can reproduce slow errors (Section~5, Figure~7).
+    \item A demonstration that a covariate-dependent four-parameter DDM can reproduce late errors (Section~5, Figure~7).
     \item A direct comparison with the seven-parameter DDM fitted by MCMC under modeled and unmodeled variability, showing how compute time, bias, and uncertainty estimates scale with sample size (Section~5, Figure~8).
     \item An expanded discussion of when the four-parameter restriction is acceptable, when richer models fitted by MCMC are preferable, and the method's limitations (Sections~5--6).
 \end{itemize}
 
-Our point-by-point responses follow, with the reviewer's comments in \textbf{bold}, our responses in plain text, and manuscript excerpts in indented \textit{italics}. Section numbers refer to the revised manuscript.
+Our point-by-point responses follow, with the reviewer's comments in \textbf{bold}, our responses in plain text, and manuscript excerpts in indented \textit{italics}. Section numbers refer to the revised manuscript. The data, scripts, and computational environment used to reproduce the results will be available in a few days once verified by Code Ocean (\href{https://doi.org/10.24433/CO.5868634.v2}{https://doi.org/10.24433/CO.5868634.v2}).
 
 \subsubsection*{Reviewer's comments}
 
@@ -48,7 +48,7 @@ MCMC quantifies uncertainty conditional on the fitted model, which may omit vari
 
 \manuscriptquote{This working-likelihood and sandwich-covariance framework could extend to Bayesian and other DDM inference methods, including sandwich-adjusted MCMC \citep{shaby_open-faced_2014}, with long-run score covariance accounting for dependent trials \citep{newey_simple_1987}. Our frequentist implementation provides fast inference under the stated large-sample assumptions, and a starting point for other methods to adapt.}
 
-\emph{Posterior covariance under misspecification --- Section~5:}
+\emph{Posterior covariance under misspecification --- Section~6:}
 
 \manuscriptquote{Under misspecification, the posterior covariance approaches the inverse Hessian, estimated for the pseudo-MLE by $\widehat{V}_\text{SH}$, rather than the sandwich covariance estimated by $\widehat{V}_\text{AR}$, and so accounts for neither misspecification nor temporal dependence \citep{shaby_open-faced_2014}.}
 
@@ -66,9 +66,9 @@ A four-parameter MCMC fit at moderate sample sizes is not a practical bottleneck
 
 \emph{Runtime --- Section~5:}
 
-\manuscriptquote{From the fitted lines in Figure~8B, on a single 10-CPU machine running two MCMC fits at a time (four CPUs each) or eight pseudo-MLE fits at a time (one CPU each), the $b=780$ converged replications at all four sample sizes would take about 18.5 days by MCMC and 5 minutes by pseudo-MLE; non-converged fits and outlier runtimes would add substantially to the MCMC time, unless outlier fits were terminated. These estimates cover fitting only; simulating the data adds substantially to the runtime and machine resources of the full experiment, and parallel fits compete for shared resources, which can slow each fit.}
+\manuscriptquote{From the fitted lines in Figure~8B, on a single 10-CPU machine running two MCMC fits at a time (four CPUs each) or eight pseudo-MLE fits at a time (one CPU each), the $b=780$ converged replications at all four sample sizes would take about 18.5 days by MCMC and 5 minutes by pseudo-MLE; non-converged fits and outlier runtimes would add substantially to the MCMC time, unless outlier fits were terminated. These estimates cover fitting only; simulating the data adds substantially to the runtime and machine resources of the full experiment, and parallel fits compete for shared resources, which can slow each fit. In general, compute time is sensitive to the structure of the data, so this extrapolation is an estimate for this example simulation only.}
 
-\manuscriptquote{\citet{nguyen_different_2022} fit the seven-parameter model by MCMC to $n=425{,}998$ trials, five times from different initializations. Extrapolating linearly to that sample size, and excluding outlier runtimes (as if such fits were terminated), one fit would take about 25 hours by MCMC, or about 5 days for all five, compared with under a minute by pseudo-MLE. Accounting for non-converged fits and for outlier runtimes that stall chains, the MCMC compute time could be much higher. Anecdotally, MCMC compute time also depends on the structure of the data, so this extrapolation is an estimate for this example simulation only.}
+\manuscriptquote{\citet{nguyen_different_2022} fit the seven-parameter model by MCMC to $n=425{,}998$ trials, five times from different initializations. If the runtimes were comparable for those data, extrapolating linearly to that sample size, and excluding outlier runtimes (as if such fits were terminated), one fit would take about 25 hours by MCMC, or about 5 days for all five, compared with under a minute by pseudo-MLE.}
 
 \reviewercomment{- Robustness to misspecification and temporal correlattions: This is the most substantive claim. The authors show in Figure 4 that sandwich estimators outperform non-robust estimators under misspecification. However, given that the data-generating process includes trial-by-trial variability in t0, v, and z, it would make sense to compare their pseudo-ML method to fitting the full 7-parameter DDM that includes these trial-by-trial variabilities. If the seven-parameter DDM recovers parameters and uncertainties accurately in this setting, the case for the sandwich correction is considerably weakened. Furthermore, the comparison in Figure 7 is conducted under correct specification and iid conditions. A more informative comparison would evaluate MCMC versus pseudo-MLE under the misspecified, temporally dependent conditions that motivate the paper. Without this, the robustness advantage of pseudo-MLE over MCMC remains undemonstrated.}
 
@@ -76,7 +76,9 @@ We agree that this comparison was needed and have added it (Section~5, Figure~8)
 
 \emph{Comparison with MCMC under misspecification and temporal dependence --- Section~5:}
 
-\manuscriptquote{For $\bar{t}_0$ and $\bar{z}$, which switch with the unmodeled state, $\widehat{V}_\text{SH}$ underestimated the standard errors by $24$--$40\%$ at every sample size, and $\widehat{V}_\text{OP}$ and $\widehat{V}_\text{MR}$, which ignore temporal dependence, by $12$--$52\%$. Consistent with the theory above, the seven-parameter posterior standard deviation did also, and for $\bar{t}_0$ and $\bar{a}$ its underestimate grew with sample size, reaching $88\%$ for $\bar{t}_0$ ($10\%$ coverage) and $39\%$ for $\bar{a}$ ($68\%$ coverage) at $n=10{,}000$. [\ldots] In contrast, the bias of the autocorrelation-robust estimator $\widehat{V}_\text{AR}$ decreased with sample size, from up to $20\%$ at $n=1000$ to within $6\%$ for all four parameters at $n=10{,}000$ ($93$--$95\%$ coverage).}
+\manuscriptquote{For $\bar{t}_0$ and $\bar{z}$, which varied with an unmodeled state, $\widehat{V}_\text{SH}$ underestimated the standard errors by $24$--$40\%$ at every sample size, and $\widehat{V}_\text{OP}$ and $\widehat{V}_\text{MR}$, which ignore temporal dependence, by $12$--$52\%$. Consistent with the theory, the seven-parameter posterior standard deviation did also, and for $\bar{t}_0$ its underestimate grew with sample size, reaching $88\%$ at $n=10{,}000$; this was also the case for $\bar{a}$, reaching $39\%$ at $n=10{,}000$. The bias of the autocorrelation-robust estimator $\widehat{V}_\text{AR}$ decreased with sample size for all four parameters, from up to $20\%$ at $n=1000$ to within $6\%$ at $n=10{,}000$.}
+
+\manuscriptquote{For $\widehat{V}_\text{AR}$ true coverage exceeded $87\%$ for all parameters and sample sizes, reaching $93$--$95\%$ coverage by $n=10{,}000$. For the seven-parameter model fit with MCMC, coverage was substantially lower in most conditions, falling to $68\%$ for $\bar{a}$ and $10\%$ for $\bar{t}_0$ at $n=10{,}000$.}
 
 We also revised the misspecified simulation in Figure~4: non-decision time, drift magnitude, and starting point now switch jointly between persistent engaged and disengaged states omitted from the fit, adding temporal dependence to misspecification. Across 900 replications of 1000 trials, $\widehat{V}_\text{MR}$ underestimates the standard error of drift magnitude by 53\%, compared with 8\% for $\widehat{V}_\text{AR}$.
 
@@ -86,9 +88,9 @@ We also revised the misspecified simulation in Figure~4: non-decision time, drif
 
 \reviewercomment{2. The proposed method is restricted to the four-parameter DDM. This is a notable constraint. The four-parameter DDM is known to systematically misfit the relative speed of error responses observed in human reaction time data (e.g., Ratcliff \& McKoon, 2008; Ratcliff et al., 2016). This motivated the development of the 6-parameter (and later 7-parameter) DDM in the first place (Ratcliff, 1978). Adopting the proposed method therefore requires accepting a model that is known to be empirically inadequate for a large class of paradigms (at least those involving human participants).}
 
-A four-parameter DDM with constant parameters cannot reproduce slow errors, whereas the six- and seven-parameter DDMs can. This shows that across-trial variability matters empirically, but also that decision-making parameters vary from trial to trial. We now show that a four-parameter DDM accommodates slow errors when drift varies with a measured covariate: in Figure~7, a covariate-dependent four-parameter DDM fitted by pseudo-MLE reproduces this pattern and also recovers the temporal structure of drift, which the seven-parameter DDM does not capture.
+A four-parameter DDM with constant parameters cannot reproduce late errors, whereas the six- and seven-parameter DDMs can. This shows that across-trial variability matters empirically, but also that decision-making parameters vary from trial to trial. We now show that a four-parameter DDM accommodates late errors when drift varies with a measured covariate: in Figure~7, a covariate-dependent four-parameter DDM fitted by pseudo-MLE reproduces this pattern and also recovers the temporal structure of drift, which the seven-parameter DDM does not capture.
 
-\emph{Covariate effects and slow errors --- Section~5:}
+\emph{Covariate effects and late errors --- Section~5:}
 
 \manuscriptquote{Although arousal modulated only drift rate in the generating model, the pupil measure was provided as a covariate for all four DDM parameters. The pseudo-MLE method correctly recovered a strong dependence of $|v|$ (but not $t_0$, $z$, or $a$) on pupil diameter, and successfully reproduced the late error phenotype (Figure 7B, red).}
 

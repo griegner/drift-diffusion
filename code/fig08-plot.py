@@ -18,6 +18,7 @@ from fig08 import (
     reference_targets,
     scores,
     trial_inputs,
+    valid_fits,
 )
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator, StrMethodFormatter
@@ -66,22 +67,24 @@ def plot_runtime(ax, records, runtime_records, machines, per_n, stuck=3):
     mcmc = {}
     for (reference, n, rep, method), fit in sorted(records.items()):  # sorted: lowest repeat IDs first
         if not reference and method == "mcmc" and fit["valid"] and str(fit["machine"]) in machines:
-            mcmc.setdefault(n, []).append((fit["runtime"], (str(fit["machine"]), n, rep) not in excluded))
+            key = (str(fit["machine"]), n, rep)
+            mcmc.setdefault(n, []).append((fit["runtime"], key not in excluded, key in slow))
     mle = {}
     for (reference, n, rep, method), fit in sorted(runtime_records.items()):  # sorted: lowest repeat IDs first
         if not reference and method == "mle" and fit["valid"]:
-            mle.setdefault(n, []).append((fit["runtime"], True))
+            mle.setdefault(n, []).append((fit["runtime"], True, False))
     runtimes = {
         method: [(n, *run) for n, values in fits.items() for run in values[:per_n]]
         for method, fits in [("mle", mle), ("mcmc", mcmc)]
     }
     rng = np.random.default_rng(0)
+    metrics = {}
     for method, color, label in [
         ("mle", COLORS["autocorrelation-robust"], "4p MLE"),
         ("mcmc", COLORS["mcmc"], "7p MCMC"),
     ]:
-        n, seconds, kept = np.array(runtimes[method]).T
-        kept = kept.astype(bool)
+        n, seconds, kept, outlier = np.array(runtimes[method]).T
+        kept, outlier = kept.astype(bool), outlier.astype(bool)
         sizes, x = np.unique(n), np.linspace(n.min(), n.max(), 100)
         slope, intercept = np.polyfit(n[kept], seconds[kept], 1)  # line with an intercept, fit to the kept fits
         means = np.array([seconds[kept & (n == s)].mean() for s in sizes])
@@ -96,6 +99,17 @@ def plot_runtime(ax, records, runtime_records, machines, per_n, stuck=3):
             ax.hlines(
                 [seconds[n == s].mean() / 60 for s in sizes], sizes - 400, sizes + 400, color="k", lw=1.2, ls="--"
             )
+        metrics[method] = {
+            "intercept_s": intercept,
+            "slope_s_per_1000_trials": 1000 * slope,
+            "per_n": {
+                int(s): {
+                    "outlier_pct": 100 * outlier[n == s].mean(),
+                    "mean_kept_s": mean,
+                }
+                for s, mean in zip(sizes, means)
+            },
+        }
         print(
             f"{method} runtime fits (kept):", {int(s): f"{np.sum(n == s)} ({np.sum(kept & (n == s))})" for s in sizes}
         )
@@ -104,6 +118,12 @@ def plot_runtime(ax, records, runtime_records, machines, per_n, stuck=3):
     ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,g}"))
     ax.legend(loc="upper left", frameon=False, fontsize=11)
     sample_size_axis(ax, sizes)
+    metrics["mcmc_over_mle_mean_kept"] = {
+        s: metrics["mcmc"]["per_n"][s]["mean_kept_s"] / metrics["mle"]["per_n"][s]["mean_kept_s"]
+        for s in metrics["mcmc"]["per_n"]
+        if s in metrics["mle"]["per_n"]
+    }
+    return metrics
 
 
 def panel_title(ax, title):
@@ -164,7 +184,7 @@ def plot_figure(records, runtime_records, groups, config, machines, runtime_b):
     top, bottom = fig.subfigures(2, 1, height_ratios=[1, 1.4])
     left, right = top.subfigures(1, 2, width_ratios=[2.5, 1.5])  # top widths independent of the bottom columns
     plot_example(left.subplots(4, 1, sharex=True), config)
-    plot_runtime(right.subplots(), records, runtime_records, machines, runtime_b)
+    runtime = plot_runtime(right.subplots(), records, runtime_records, machines, runtime_b)
 
     axes = bottom.subplots(4, len(SUMMARY), sharex=True)
     result = {n: scores(group) for n, group in groups.items()}
@@ -176,7 +196,7 @@ def plot_figure(records, runtime_records, groups, config, machines, runtime_b):
 
     handles = [Line2D([], [], color=COLORS[m], marker=MARKERS[m], ms=6, lw=0.5, label=LABELS[m]) for m in ORDER]
     bottom.legend(handles=handles, loc="outside lower center", ncol=3, frameon=False)
-    return fig
+    return fig, runtime, result
 
 
 def main(args):
@@ -202,10 +222,36 @@ def main(args):
     plt.rcParams.update(json.loads(Path("./config.json").read_text())["rc-params"])
     plt.rcParams["font.size"] = 12
     plt.rcParams["axes.titlelocation"] = "left"
-    fig = plot_figure(records, runtime_records, groups, config, args.runtime_machines, args.runtime_b)
+    fig, runtime, result = plot_figure(records, runtime_records, groups, config, args.runtime_machines, args.runtime_b)
     args.output.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.output / "fig08.svg")
     plt.close(fig)
+
+    quantities = ["a_bar", "t0_bar", "abs_v_bar", "z_bar"]
+    metrics = {
+        "b": args.b,
+        "mcmc_converged": {  # valid of all saved (non-reference) MCMC fits per n
+            n: {
+                "valid": len(valid_fits(records, n, "mcmc")),
+                "saved": sum(k[:2] == (False, n) and k[3] == "mcmc" for k in records),
+            }
+            for n in groups
+        },
+        "paired_repeats": {n: len(group["mcmc"][0]) for n, group in groups.items()},
+        "runtime": runtime,
+        "scores": {  # score -> method -> n -> quantity -> [value, 95% Monte Carlo half-width] (%)
+            key: {
+                method: {
+                    n: {q: [float(v), float(h)] for q, v, h in zip(quantities, *result[n][method][key])} for n in result
+                }
+                for method in ORDER
+            }
+            for key in ("bias", "sd", "se_bias", "coverage")
+        },
+    }
+    path = args.output / "fig08-metrics.json"
+    path.write_text(json.dumps(metrics, indent=2, allow_nan=False, default=float) + "\n")
+    print("metrics:", path)
 
 
 def parse_args(argv=None):
